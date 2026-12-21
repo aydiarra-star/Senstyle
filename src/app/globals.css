@@ -1301,3 +1301,27 @@ button:disabled {
     min-height: 240px;
   }
 }
+
+
+/* Local multi-store cart: preparation only, no checkout or payment. */
+.productAddToCart { display:inline-flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; margin-top:22px; padding:0 20px; border-radius:4px; background:#191815; color:#fff; font-weight:650; }
+.productAddToCart:disabled { opacity:.45; cursor:not-allowed; }
+.productCartMessage { margin:10px 0 0; color:#56714c; font-size:13px; }
+.cartPanel { display:grid; gap:22px; }
+.cartIntro,.cartDisclaimer { color:#6b655e; font-size:13px; line-height:1.6; }
+.cartStoreGroup { padding-bottom:18px; border-bottom:1px solid #e9e3dc; }
+.cartStoreGroup h3 { display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:16px; }
+.cartLine { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 14px; padding:14px 0; border-top:1px solid #eee9e3; }
+.cartLineInfo { display:grid; gap:5px; min-width:0; }
+.cartLineInfo strong { font-size:14px; }
+.cartLineInfo span { color:#716a62; font-size:12px; }
+.cartLineInfo b,.cartLineTotal { font-size:13px; }
+.cartQuantity { display:flex; align-items:center; gap:7px; color:#625c55; font-size:12px; }
+.cartQuantity select { min-height:36px; border:1px solid #dcd5cd; border-radius:5px; padding:0 8px; background:white; }
+.cartRemove { justify-self:start; color:#9a4f3b; font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+.cartLineTotal { justify-self:end; align-self:end; }
+.cartSubtotal { margin-top:12px; text-align:right; color:#625c55; font-size:13px; }
+.cartGrandTotal { display:flex; justify-content:space-between; gap:12px; padding-top:8px; font-size:15px; }
+.cartGrandTotal strong { font-size:18px; }
+.cartClear { justify-self:start; color:#9a4f3b; text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:420px) { .cartLine { grid-template-columns:1fr; } .cartQuantity { justify-content:space-between; } .cartLineTotal { justify-self:start; } }
