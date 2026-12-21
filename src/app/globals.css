@@ -1059,3 +1059,245 @@ button:disabled {
     font-size: 18px;
   }
 }
+
+
+/* Product cards use catalogue media only; no editorial placeholder is sold as stock. */
+.catalogueCard {
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+.catalogueProductLink {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.catalogueProductLink:hover {
+  color: inherit;
+}
+.catalogueImage {
+  position: relative;
+  aspect-ratio: 4 / 4.7;
+  overflow: hidden;
+  background: #f1eee9;
+}
+.catalogueImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.catalogueProductLink:hover .catalogueImage img {
+  transform: scale(1.035);
+}
+.catalogueImageFallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #a59b90;
+}
+.catalogueImageFallback svg {
+  width: 34px;
+  height: 34px;
+}
+.catalogueImageAction {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fffefa;
+  color: #191815;
+}
+.catalogueCardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 17px;
+}
+.catalogueCardBody > p {
+  min-height: 42px;
+}
+.catalogueCardBody .catalogueStore {
+  margin-top: auto;
+}
+.catalogueProductLink:focus-visible {
+  outline: 3px solid #cd805c;
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+.productDetail {
+  width: min(1240px, 91%);
+  margin: 0 auto;
+  padding: 36px 0 76px;
+}
+.productBreadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+  margin-bottom: 28px;
+  color: #6a645c;
+  font-size: 13px;
+}
+.productBreadcrumbs a:hover {
+  color: var(--terra);
+  text-decoration: underline;
+}
+.productDetailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+  gap: clamp(28px, 5vw, 76px);
+  align-items: start;
+}
+.productGallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.productGallery figure {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  background: #f2efeb;
+}
+.productGallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.productGalleryEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 340px;
+  border-radius: 12px;
+  background: #f2efeb;
+  color: #827a70;
+}
+.productInfo {
+  position: sticky;
+  top: 24px;
+}
+.productInfo .eyebrow {
+  margin-bottom: 15px;
+}
+.productInfo h1 {
+  margin: 0 0 16px;
+  font-size: clamp(34px, 4vw, 54px);
+  line-height: 1.08;
+}
+.productStore {
+  margin: 0 0 22px;
+  color: #655f57;
+  font-size: 14px;
+}
+.productDescription {
+  color: #5f5a53;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+.productPrice {
+  display: block;
+  margin: 24px 0 5px;
+  font-size: 25px;
+}
+.productPriceNote {
+  color: #6b655e;
+  font-size: 12px;
+}
+.productVariantTitle {
+  margin: 28px 0 12px;
+  font-weight: 650;
+}
+.productVariantList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.productVariantList button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #dcd5cd;
+  border-radius: 24px;
+  font-size: 13px;
+}
+.productVariantList button[aria-pressed="true"] {
+  border-color: #191815;
+  background: #191815;
+  color: white;
+}
+.productVariantList button:disabled {
+  text-decoration: line-through;
+}
+.productAvailability {
+  display: block;
+  margin-top: 15px;
+  color: #56714c;
+  font-size: 13px;
+}
+.productPrelaunch {
+  margin-top: 28px;
+  padding: 17px;
+  border-radius: 10px;
+  background: #f5eee7;
+  color: #5f5146;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.productState {
+  width: min(700px, 91%);
+  margin: 70px auto;
+  padding: 40px 24px;
+  text-align: center;
+  border: 1px solid #e9e3dc;
+  border-radius: 14px;
+  background: #faf8f5;
+}
+.productState h1 {
+  margin: 0 0 12px;
+  font-size: 32px;
+}
+.productState p {
+  color: #655f57;
+  line-height: 1.6;
+}
+.productState a {
+  display: inline-flex;
+  margin-top: 14px;
+  color: var(--terra);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .catalogueCardBody {
+    padding: 12px;
+  }
+  .productDetail {
+    padding: 24px 0 52px;
+  }
+  .productDetailGrid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .productInfo {
+    position: static;
+  }
+  .productInfo h1 {
+    font-size: 36px;
+  }
+  .productGallery {
+    gap: 8px;
+  }
+  .productGalleryEmpty {
+    min-height: 240px;
+  }
+}
