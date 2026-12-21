@@ -831,3 +831,26 @@ button:disabled {
     min-height: 48px;
   }
 }
+
+
+.skipLink {
+  position: fixed;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #191815;
+  color: #fff;
+  transform: translateY(-160%);
+}
+.skipLink:focus {
+  transform: translateY(0);
+  color: #fff;
+}
+.searchHistory button:focus-visible,
+.option:focus-visible,
+.sheetHead button:focus-visible {
+  outline: 3px solid #cd805c;
+  outline-offset: 3px;
+}
