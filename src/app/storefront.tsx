@@ -413,9 +413,9 @@ export default function Storefront() {
         </section>
         <section className="wrap promo">
           <div>
-            <div className="eyebrow">Espace vendeur</div>
-            <h2>Votre boutique sur SENSTYLE</h2>
-            <p>Rejoignez les premières boutiques du pilote à Dakar.</p>
+            <div className="eyebrow">Créateurs & boutiques du Sénégal</div>
+            <h2>Les talents d’ici</h2>
+            <p>Vous êtes boutique, styliste ou créateur ? Candidatez pour rejoindre les premières boutiques du pilote à Dakar.</p>
           </div>
           <button className="primary" onClick={() => open("vendeur")}>
             Devenir vendeur <ArrowRight />
@@ -587,6 +587,10 @@ export default function Storefront() {
                   "Comment retrouver mes favoris ?",
                   "Les univers marqués d’un cœur sont conservés uniquement dans ce navigateur. Cliquez à nouveau sur le cœur pour les retirer.",
                 ],
+                [
+                  "Où sont conservées mes recherches ?",
+                  "Les six dernières recherches sont conservées localement dans ce navigateur. Vous pouvez les effacer depuis le panneau Recherche ; elles ne sont pas envoyées au serveur.",
+                ],
               ].map(([q, a]) => (
                 <details key={q}>
                   <summary>
@@ -603,8 +607,7 @@ export default function Storefront() {
             <>
               <h3>Avant-première SENSTYLE</h3>
               <p>
-                La région et les favoris restent dans ce navigateur. Vous pouvez
-                les effacer en supprimant les données du site.
+                La région, les favoris d’univers et l’historique de recherche restent dans ce navigateur. Vous pouvez effacer l’historique depuis le panneau Recherche ou supprimer les données du site.
               </p>
               <p>
                 Si vous vous préinscrivez, votre e-mail, votre région, votre
