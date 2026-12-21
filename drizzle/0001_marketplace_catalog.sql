@@ -87,5 +87,5 @@ CREATE TABLE "product_variants" (
   CONSTRAINT "product_variants_stock_nonnegative" CHECK ("stock_on_hand" >= 0 AND "reserved_stock" >= 0 AND "reserved_stock" <= "stock_on_hand"),
   CONSTRAINT "product_variants_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE
 );--> statement-breakpoint
-CREATE UNIQUE INDEX "product_variants_product_sku_unique" ON "product_variants" USING btree ("product_id","sku");--> statement-breakpoint
+CREATE UNIQUE INDEX "product_variants_product_sku_unique" ON "product_variants" USING btree ("product_id",lower("sku"));--> statement-breakpoint
 CREATE INDEX "product_variants_product_active_idx" ON "product_variants" USING btree ("product_id","active");--> statement-breakpoint
