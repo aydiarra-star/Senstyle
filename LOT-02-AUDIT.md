@@ -121,3 +121,33 @@ La route est une lecture publique uniquement : aucune création/modification, au
 
 
 La fiche produit publique est disponible via `GET /api/v1/catalogue/{storeSlug}/{productSlug}`. Elle applique les mêmes contrôles de visibilité côté serveur, ne retourne que les variantes actives en stock et filtre les médias aux URL HTTPS sans identifiants. Les slugs sont validés avant toute requête. Cette route reste en lecture seule et dépend de la base configurée dans l'environnement.
+
+
+---
+
+## 10. Addendum — état du lot au 21 décembre 2026
+
+Les éléments suivants ont été ajoutés après l'audit initial ; ils ne changent pas les limites d'exploitation listées plus haut.
+
+### Fondations catalogue désormais présentes dans la branche
+- Schéma Drizzle et migration additive pour boutiques, catégories, produits, médias et variantes.
+- API publique en lecture seule : catégories actives, liste paginée et fiche produit publiée.
+- Les API filtrent les boutiques actives et les produits publiés, exposent uniquement les variantes en stock et ne publient ni SKU ni stock exact.
+- Les migrations sont exécutées dans les tests PostgreSQL PGlite. Elles ne sont pas encore exécutées sur une base de staging ou de production.
+
+### Règles de candidature vendeur
+- Validation des informations de candidature et machine d'état de modération testée.
+- Ce module reste une règle métier pure : il ne crée ni compte, ni boutique, ni permission.
+- L'endpoint pilote existant est une préinscription, pas une candidature vendeur persistée avec un workflow d'administration.
+
+### Panier multi-vendeurs — domaine uniquement
+- `src/modules/cart.ts` définit la validation des lignes, l'identité produit/variante, l'ajout et la suppression, la quantité bornée, le regroupement par boutique et les sous-totaux XOF d'affichage.
+- Les tests couvrent les entrées invalides, les quantités, le regroupement multi-boutiques et les montants entiers.
+- Les montants du navigateur sont des instantanés d'affichage uniquement. Tout futur checkout devra relire prix, disponibilité et stock depuis la base côté serveur ; ce module ne crée ni commande ni paiement.
+
+### Prochaines dépendances bloquantes
+1. Choisir et configurer le fournisseur d'authentification avant d'exposer une session ou une API vendeur.
+2. Configurer une base de staging dédiée, effectuer sauvegarde et revue, puis appliquer les migrations explicitement.
+3. Construire une API de candidature vendeur persistée et un parcours de modération avec autorisation côté serveur.
+4. Construire les pages catalogue à partir de produits réels, puis un panier invité réellement relié à ces fiches.
+5. Implémenter la revalidation serveur des prix et du stock avant toute commande ; ne pas activer le paiement avant sélection et intégration du prestataire.
