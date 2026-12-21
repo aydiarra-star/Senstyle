@@ -111,12 +111,12 @@ const aliases: Record<string, string[]> = {
   habits: ["robe", "chemise", "t-shirt", "pantalon"],
   basket: ["baskets", "sneakers"],
   sneaker: ["sneakers", "baskets"],
-  chaussure: ["chaussures", "baskets", "sandales", "mocassins"],
-  sac: ["sacs"],
-  bijou: ["bijoux"],
-  lunette: ["lunettes"],
-  montre: ["montres"],
-  robe: ["robes"],
+  chaussure: ["chaussure", "basket", "sandal", "mocassin"],
+  sac: ["sac"],
+  bijou: ["bijou"],
+  lunette: ["lunette"],
+  montre: ["montre"],
+  robe: ["robe"],
   enfant: ["fille", "garcon", "uniforme"],
   bebe: ["body", "pyjama", "chausson", "bonnet"],
   homme: ["chemise", "polo", "costume", "boubou"],
@@ -147,7 +147,7 @@ export function search(text: string) {
   return categories.flatMap((c, i) => {
     const words = tokens([c.name, ...c.tags].join(" "));
     const categoryMatches = !categoryTerms.length || categoryTerms.includes(names[i]) ||
-      (categoryTerms.includes("enfant") && i === 3);
+;
     const matches = effective.some((term) =>
       words.some((word) => word === term || word.startsWith(term)),
     );
