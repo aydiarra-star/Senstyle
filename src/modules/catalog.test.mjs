@@ -8,7 +8,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`;
-const { getAvailableStock, isValidXofAmount, validateProductForPublication } = await import(moduleUrl);
+const { getAvailableStock, isValidXofAmount, validateProductForPublication, canManageStore, isProductPubliclyVisible } = await import(moduleUrl);
 
 const validCandidate = {
   storeStatus: "active",
@@ -91,7 +91,6 @@ test("inactive variants do not satisfy publication requirements", () => {
 });
 
 test("store management requires an exact authenticated owner subject", () => {
-  const { canManageStore } = await import(moduleUrl);
   assert.equal(canManageStore("auth0|seller-1", "auth0|seller-1"), true);
   assert.equal(canManageStore("auth0|seller-2", "auth0|seller-1"), false);
   assert.equal(canManageStore("", "auth0|seller-1"), false);
@@ -99,7 +98,6 @@ test("store management requires an exact authenticated owner subject", () => {
 });
 
 test("public catalogue visibility requires both active store and published product", () => {
-  const { isProductPubliclyVisible } = await import(moduleUrl);
   assert.equal(isProductPubliclyVisible("published", "active"), true);
   assert.equal(isProductPubliclyVisible("published", "pending_review"), false);
   assert.equal(isProductPubliclyVisible("draft", "active"), false);
