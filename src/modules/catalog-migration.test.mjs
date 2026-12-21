@@ -27,6 +27,11 @@ test("catalog database constraints enforce ownership relations, XOF and inventor
   assert.match(migration, /"compare_at_price_xof" IS NULL OR "compare_at_price_xof" > "price_xof"/);
 });
 
+test("migration seeds only the six existing editorial category universes", () => {
+  for (const id of ["femme", "homme", "enfant", "bebe", "accessoires", "chaussures"]) assert.match(migration, new RegExp(`\\\\'${id}\\\\'`));
+  assert.doesNotMatch(migration, /INSERT INTO "(stores|products|product_variants)"/i);
+});
+
 test("migration contains no seeded sample shops or products", () => {
   assert.doesNotMatch(migration, /INSERT INTO/i);
 });
