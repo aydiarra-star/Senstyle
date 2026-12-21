@@ -667,8 +667,8 @@
               "asc": true
             },
             {
-              "expression": "sku",
-              "isExpression": false,
+              "expression": "lower(\"sku\")",
+              "isExpression": true,
               "asc": true
             }
           ],
