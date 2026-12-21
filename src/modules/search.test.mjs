@@ -3,11 +3,18 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 
-const source = await readFile(new URL("./search.ts", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-const moduleUrl = `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`;
+async function compile(path) {
+  const source = await readFile(new URL(path, import.meta.url), "utf8");
+  return ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+}
+const collectionUrl = `data:text/javascript;base64,${Buffer.from(await compile("./collection.ts")).toString("base64")}`;
+const searchSource = (await compile("./search.ts")).replace(
+  'from "./collection"',
+  `from "${collectionUrl}"`,
+);
+const moduleUrl = `data:text/javascript;base64,${Buffer.from(searchSource).toString("base64")}`;
 const { getSearchSuggestions, normalizeSearchHistory } = await import(moduleUrl);
 
 test("propose des catégories et tags existants sans inventer de produits", () => {
