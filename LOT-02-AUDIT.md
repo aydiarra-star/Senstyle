@@ -111,3 +111,10 @@ Les contraintes SQL bloquent les prix non positifs ou hors plage entière sûre 
 Le module `src/modules/seller-onboarding.ts` formalise la validation d'une candidature (nom de boutique, personne de contact, e-mail, région autorisée et consentement) ainsi que les transitions permises : brouillon → soumise → en examen → demande d'informations / approuvée / rejetée. Une candidature approuvée ou rejetée est terminale dans ce workflow.
 
 Ce module est volontairement pur et sans accès réseau ou base de données. Il ne crée ni compte, ni boutique, ni session et ne confère aucun rôle. L'autorisation des modérateurs, la persistance, la preuve de consentement et l'anti-abus devront être ajoutés côté serveur après sélection et configuration d'un fournisseur d'identité. Les tests couvrent les entrées invalides et les transitions interdites.
+
+
+## 9. Première lecture publique du catalogue (API non transactionnelle)
+
+La route `GET /api/v1/catalogue` expose uniquement les produits publiés appartenant à une boutique active, dans une catégorie active, et disposant d'au moins une variante active avec du stock disponible. Elle accepte une recherche textuelle, un slug de catégorie et une pagination bornée (24 éléments par défaut, 50 maximum). Les variantes exposent un indicateur de disponibilité plutôt que le stock exact ou le SKU interne. Les médias ne sont renvoyés que si leur URL est HTTPS et ne contient pas d'identifiants intégrés.
+
+La route est une lecture publique uniquement : aucune création/modification, aucun panier, aucune commande, aucun paiement, aucune donnée de compte ou de contact vendeur. Les migrations catalogue doivent toujours être appliquées à la base de l'environnement avant de rendre cette route opérationnelle. En cas d'indisponibilité de base, elle répond 503 sans exposer de détails internes.
