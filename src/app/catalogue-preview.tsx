@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Search, RefreshCw, Store } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { Search, RefreshCw, Store, ArrowUpRight } from "lucide-react";
 import {
   formatXof,
   getStartingPrice,
@@ -59,14 +61,21 @@ export default function LiveCatalogue() {
         const parsed = parsePublicCataloguePage(payload);
         if (!parsed) {
           setInvalidResponse(true);
+          setItems([]);
+          setHasMore(false);
           return;
         }
-        setItems((current) => page === 1 ? parsed.items : [...current, ...parsed.items]);
+        setItems((current) => page === 1 ? parsed.items : [
+          ...current,
+          ...parsed.items.filter((item) => !current.some((existing) => existing.id === item.id)),
+        ]);
         setHasMore(parsed.hasMore);
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name === "AbortError") return;
         setUnavailable(true);
+        setItems([]);
+        setHasMore(false);
       })
       .finally(() => {
         if (controller.signal.aborted) return;
@@ -79,6 +88,7 @@ export default function LiveCatalogue() {
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setItems([]);
     setLoading(true);
     setLoadingMore(false);
     setUnavailable(false);
@@ -89,12 +99,23 @@ export default function LiveCatalogue() {
   }
 
   function chooseCategory(slug: string) {
+    setItems([]);
     setLoading(true);
     setLoadingMore(false);
     setUnavailable(false);
     setInvalidResponse(false);
     setPage(1);
     setCategory(slug);
+    setRequestVersion((version) => version + 1);
+  }
+
+  function retry() {
+    setItems([]);
+    setLoading(true);
+    setLoadingMore(false);
+    setUnavailable(false);
+    setInvalidResponse(false);
+    setPage(1);
     setRequestVersion((version) => version + 1);
   }
 
@@ -141,7 +162,7 @@ export default function LiveCatalogue() {
           <Store aria-hidden="true" />
           <h3>Catalogue momentanément indisponible</h3>
           <p>Les articles ne peuvent pas être chargés pour le moment. Réessayez un peu plus tard.</p>
-          <button type="button" onClick={() => { setLoading(true); setUnavailable(false); setInvalidResponse(false); setPage(1); setRequestVersion((version) => version + 1); }}><RefreshCw size={16} /> Réessayer</button>
+          <button type="button" onClick={retry}><RefreshCw size={16} /> Réessayer</button>
         </div>
       )}
       {!loading && !unavailable && invalidResponse && (
@@ -154,21 +175,43 @@ export default function LiveCatalogue() {
           <p>Aucun article publié et disponible ne correspond à cette sélection pour le moment.</p>
         </div>
       )}
-      {items.length > 0 && (
+      {items.length > 0 && !unavailable && !invalidResponse && (
         <>
           <div className="catalogueGrid">
             {items.map((item) => {
               const price = getStartingPrice(item.variants);
+              const cover = item.media[0];
               return (
                 <article className="catalogueCard" key={item.id}>
-                  <div className="catalogueCardMeta">{item.category.name}</div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                  <div className="catalogueStore"><Store size={15} aria-hidden="true" />{item.store.name}</div>
-                  <strong>{price === null ? "Indisponible" : `À partir de ${formatXof(price)}`}</strong>
-                  <span className="catalogueAvailability">
-                    {price === null ? "Aucune variante disponible" : "Disponible en stock"}
-                  </span>
+                  <Link className="catalogueProductLink" href={`/catalogue/${encodeURIComponent(item.store.slug)}/${encodeURIComponent(item.slug)}`}>
+                    <div className="catalogueImage">
+                      {cover ? (
+                        <Image
+                          src={cover.url}
+                          alt={cover.altText}
+                          width={640}
+                          height={760}
+                          unoptimized
+                          sizes="(max-width: 520px) 44vw, (max-width: 900px) 45vw, 22vw"
+                        />
+                      ) : (
+                        <div className="catalogueImageFallback" aria-label="Visuel non fourni">
+                          <Store aria-hidden="true" />
+                        </div>
+                      )}
+                      <span className="catalogueImageAction" aria-hidden="true"><ArrowUpRight size={17} /></span>
+                    </div>
+                    <div className="catalogueCardBody">
+                      <div className="catalogueCardMeta">{item.category.name}</div>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                      <div className="catalogueStore"><Store size={15} aria-hidden="true" />{item.store.name}</div>
+                      <strong>{price === null ? "Indisponible" : `À partir de ${formatXof(price)}`}</strong>
+                      <span className="catalogueAvailability">
+                        {price === null ? "Aucune variante disponible" : "Disponible en stock"}
+                      </span>
+                    </div>
+                  </Link>
                 </article>
               );
             })}
