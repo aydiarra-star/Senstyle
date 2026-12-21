@@ -75,10 +75,10 @@ test("invalid prices, duplicate SKUs and inconsistent stock are rejected", () =>
     ],
   });
   assert.deepEqual(issues, [
-    "sku_duplicate",
     "price_invalid",
-    "compare_price_invalid",
     "stock_invalid",
+    "sku_duplicate",
+    "compare_price_invalid",
   ]);
 });
 
