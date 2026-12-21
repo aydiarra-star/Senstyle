@@ -6,5 +6,5 @@ type PageProps = {
 
 export default async function ProductPage({ params }: PageProps) {
   const { storeSlug, productSlug } = await params;
-  return <ProductDetail storeSlug={storeSlug} productSlug={productSlug} />;
+  return <ProductDetail key={`${storeSlug}/${productSlug}`} storeSlug={storeSlug} productSlug={productSlug} />;
 }
