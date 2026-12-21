@@ -7,7 +7,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/modules/collection.test.mjs src/modules/search.test.mjs src/modules/catalog.test.mjs src/modules/catalog-migration.test.mjs src/modules/catalog-postgres.test.mjs src/modules/seller-onboarding.test.mjs src/modules/public-catalog.test.mjs",
+    "test": "node --test src/modules/collection.test.mjs src/modules/search.test.mjs src/modules/catalog.test.mjs src/modules/catalog-migration.test.mjs src/modules/catalog-postgres.test.mjs src/modules/seller-onboarding.test.mjs src/modules/public-catalog.test.mjs src/modules/cart.test.mjs",
     "db:check": "drizzle-kit check"
   },
   "dependencies": {
