@@ -28,7 +28,7 @@ test("catalog database constraints enforce ownership relations, XOF and inventor
 });
 
 test("migration seeds only existing editorial categories, never sample merchants or products", () => {
-  for (const id of ["femme", "homme", "enfant", "bebe", "accessoires", "chaussures"]) {
+  for (const id of ["femme", "homme", "enfant", "bebe", "accessoires", "chaussures", "traditionnel", "beaute"]) {
     assert.ok(migration.includes("'" + id + "'"), "missing category " + id);
   }
   assert.doesNotMatch(migration, /INSERT INTO "(stores|products|product_variants)"/i);
