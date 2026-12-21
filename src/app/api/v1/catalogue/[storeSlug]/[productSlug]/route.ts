@@ -7,7 +7,11 @@ import {
   productVariants,
   stores,
 } from "@/db/schema";
-import { isSafePublicMediaUrl, isValidPublicSlug } from "@/modules/public-catalog";
+import {
+  isValidPublicSlug,
+  serializePublicMedia,
+  serializePublicVariant,
+} from "@/modules/public-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -83,7 +87,6 @@ export async function GET(_request: Request, { params }: RouteContext) {
         gt(productVariants.stockOnHand, productVariants.reservedStock),
       )),
       db.select({
-        productId: productMedia.productId,
         url: productMedia.url,
         altText: productMedia.altText,
         sortOrder: productMedia.sortOrder,
@@ -102,18 +105,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
           createdAt: product.createdAt,
           store: { name: product.storeName, slug: product.storeSlug },
           category: { name: product.categoryName, slug: product.categorySlug },
-          variants: variants.map((variant) => ({
-            id: variant.id,
-            label: variant.label,
-            priceXof: variant.priceXof,
-            compareAtPriceXof: variant.compareAtPriceXof,
-            inStock: variant.stockOnHand > variant.reservedStock,
-          })),
-          media: media.filter((item) => isSafePublicMediaUrl(item.url)).map((item) => ({
-            url: item.url,
-            altText: item.altText,
-            sortOrder: item.sortOrder,
-          })),
+          variants: variants.map(serializePublicVariant),
+          media: media.map(serializePublicMedia).filter((item) => item !== null),
         },
       },
       { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=60" } },
