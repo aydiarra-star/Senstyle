@@ -19,15 +19,9 @@ export type CartLine = {
 };
 
 export type CartIssue =
-  | "product_id_invalid"
-  | "product_slug_invalid"
-  | "product_title_invalid"
-  | "store_id_invalid"
-  | "store_name_invalid"
-  | "variant_id_invalid"
-  | "variant_label_invalid"
-  | "price_invalid"
-  | "quantity_invalid";
+  | "product_id_invalid" | "product_slug_invalid" | "product_title_invalid"
+  | "store_id_invalid" | "store_name_invalid" | "variant_id_invalid"
+  | "variant_label_invalid" | "price_invalid" | "quantity_invalid";
 
 export type CartStoreGroup = {
   storeId: string;
@@ -40,9 +34,7 @@ const nonEmpty = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
 export function validateCartLine(value: unknown): CartIssue[] {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return ["product_id_invalid"];
-  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return ["product_id_invalid"];
   const line = value as Partial<CartLine>;
   const issues: CartIssue[] = [];
   if (!nonEmpty(line.productId) || line.productId.length > 64) issues.push("product_id_invalid");
@@ -66,35 +58,18 @@ export function addCartLine(lines: readonly CartLine[], incoming: CartLine): Car
   const key = cartLineKey(incoming);
   const index = lines.findIndex((line) => cartLineKey(line) === key);
   if (index < 0) return [...lines, { ...incoming }];
-  const current = lines[index];
   const next = [...lines];
-  next[index] = {
-    ...current,
-    quantity: Math.min(MAX_CART_QUANTITY, current.quantity + incoming.quantity),
-  };
+  next[index] = { ...lines[index], quantity: Math.min(MAX_CART_QUANTITY, lines[index].quantity + incoming.quantity) };
   return next;
 }
 
-export function setCartLineQuantity(
-  lines: readonly CartLine[],
-  productId: string,
-  variantId: string,
-  quantity: number,
-): CartLine[] {
+export function setCartLineQuantity(lines: readonly CartLine[], productId: string, variantId: string, quantity: number): CartLine[] {
   if (!Number.isSafeInteger(quantity) || quantity < 0 || quantity > MAX_CART_QUANTITY) return [...lines];
   if (quantity === 0) return removeCartLine(lines, productId, variantId);
-  return lines.map((line) =>
-    line.productId === productId && line.variantId === variantId
-      ? { ...line, quantity }
-      : line,
-  );
+  return lines.map((line) => line.productId === productId && line.variantId === variantId ? { ...line, quantity } : line);
 }
 
-export function removeCartLine(
-  lines: readonly CartLine[],
-  productId: string,
-  variantId: string,
-): CartLine[] {
+export function removeCartLine(lines: readonly CartLine[], productId: string, variantId: string): CartLine[] {
   return lines.filter((line) => line.productId !== productId || line.variantId !== variantId);
 }
 
@@ -103,12 +78,7 @@ export function groupCartByStore(lines: readonly CartLine[]): CartStoreGroup[] {
   const groups = new Map<string, CartStoreGroup>();
   for (const line of lines) {
     if (validateCartLine(line).length) continue;
-    const group = groups.get(line.storeId) ?? {
-      storeId: line.storeId,
-      storeName: line.storeName,
-      lines: [],
-      subtotalXof: 0,
-    };
+    const group = groups.get(line.storeId) ?? { storeId: line.storeId, storeName: line.storeName, lines: [], subtotalXof: 0 };
     const lineTotal = line.unitPriceXof * line.quantity;
     if (!Number.isSafeInteger(lineTotal) || !Number.isSafeInteger(group.subtotalXof + lineTotal)) continue;
     group.lines.push(line);
@@ -118,7 +88,12 @@ export function groupCartByStore(lines: readonly CartLine[]): CartStoreGroup[] {
   return [...groups.values()];
 }
 
-/** Display-only total. The server must reprice and recheck stock at checkout. */
-export function getCartDisplayTotal(lines: readonly CartLine[]): number {
-  return groupCartByStore(lines).reduce((total, group) => total + group.subtotalXof, 0);
+/** Returns null rather than displaying an imprecise total beyond safe integer precision. */
+export function getCartDisplayTotal(lines: readonly CartLine[]): number | null {
+  let total = 0;
+  for (const group of groupCartByStore(lines)) {
+    if (!Number.isSafeInteger(total + group.subtotalXof)) return null;
+    total += group.subtotalXof;
+  }
+  return total;
 }
