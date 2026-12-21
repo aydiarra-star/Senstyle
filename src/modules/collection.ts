@@ -134,7 +134,7 @@ function tokens(value: string) {
 }
 export function search(text: string) {
   const terms = tokens(text);
-  if (!terms.length || terms.some((term) => broadTerms.has(term))) {
+  if (!terms.length || (terms.length === 1 && broadTerms.has(terms[0]))) {
     return categories.map((_, i) => i);
   }
   const expanded = terms.flatMap((term) => aliases[term] ?? [term]);
