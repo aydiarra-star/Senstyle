@@ -140,7 +140,11 @@
         "stores_slug_unique": {
           "name": "stores_slug_unique",
           "columns": [
-            "slug"
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": true,
           "concurrently": false,
@@ -151,7 +155,11 @@
         "stores_owner_subject_idx": {
           "name": "stores_owner_subject_idx",
           "columns": [
-            "owner_subject"
+            {
+              "expression": "owner_subject",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": false,
           "concurrently": false,
@@ -162,8 +170,16 @@
         "stores_status_region_idx": {
           "name": "stores_status_region_idx",
           "columns": [
-            "status",
-            "region"
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "region",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": false,
           "concurrently": false,
@@ -242,7 +258,11 @@
         "catalog_categories_slug_unique": {
           "name": "catalog_categories_slug_unique",
           "columns": [
-            "slug"
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": true,
           "concurrently": false,
@@ -253,7 +273,11 @@
         "catalog_categories_parent_idx": {
           "name": "catalog_categories_parent_idx",
           "columns": [
-            "parent_id"
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": false,
           "concurrently": false,
@@ -355,8 +379,16 @@
         "products_store_slug_unique": {
           "name": "products_store_slug_unique",
           "columns": [
-            "store_id",
-            "slug"
+            {
+              "expression": "store_id",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": true,
           "concurrently": false,
@@ -367,8 +399,16 @@
         "products_category_status_idx": {
           "name": "products_category_status_idx",
           "columns": [
-            "category_id",
-            "status"
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": false,
           "concurrently": false,
@@ -379,9 +419,21 @@
         "products_store_status_updated_idx": {
           "name": "products_store_status_updated_idx",
           "columns": [
-            "store_id",
-            "status",
-            "updated_at"
+            {
+              "expression": "store_id",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": false,
           "concurrently": false,
@@ -485,8 +537,16 @@
         "product_media_product_order_idx": {
           "name": "product_media_product_order_idx",
           "columns": [
-            "product_id",
-            "sort_order"
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "sort_order",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": false,
           "concurrently": false,
@@ -610,8 +670,16 @@
         "product_variants_product_sku_unique": {
           "name": "product_variants_product_sku_unique",
           "columns": [
-            "product_id",
-            "sku"
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "sku",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": true,
           "concurrently": false,
@@ -622,8 +690,16 @@
         "product_variants_product_active_idx": {
           "name": "product_variants_product_active_idx",
           "columns": [
-            "product_id",
-            "active"
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true
+            },
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true
+            }
           ],
           "isUnique": false,
           "concurrently": false,
