@@ -34,10 +34,7 @@ export function parsePublicCatalogQuery(url: URL):
   }
 
   if (issues.length) return { value: null, issues };
-  return {
-    value: { query, category, page, limit },
-    issues: [],
-  };
+  return { value: { query, category, page, limit }, issues: [] };
 }
 
 /** Public product media must use an absolute HTTPS URL without embedded credentials. */
@@ -53,4 +50,36 @@ export function isSafePublicMediaUrl(value: string): boolean {
 /** Slugs are route identifiers, not arbitrary paths or user-provided SQL fragments. */
 export function isValidPublicSlug(value: string): boolean {
   return /^[a-z0-9][a-z0-9-]{0,179}$/i.test(value);
+}
+
+export type PublicVariantRecord = {
+  id: string;
+  label: string | null;
+  priceXof: number;
+  compareAtPriceXof: number | null;
+  stockOnHand: number;
+  reservedStock: number;
+};
+
+/** Whitelist serializer: internal SKU and exact inventory never leave the API. */
+export function serializePublicVariant(variant: PublicVariantRecord) {
+  return {
+    id: variant.id,
+    label: variant.label,
+    priceXof: variant.priceXof,
+    compareAtPriceXof: variant.compareAtPriceXof,
+    inStock: variant.stockOnHand > variant.reservedStock,
+  };
+}
+
+export type PublicMediaRecord = {
+  url: string;
+  altText: string;
+  sortOrder: number;
+};
+
+/** Unsafe media URLs are omitted rather than passed to clients. */
+export function serializePublicMedia(media: PublicMediaRecord) {
+  if (!isSafePublicMediaUrl(media.url)) return null;
+  return { url: media.url, altText: media.altText, sortOrder: media.sortOrder };
 }
