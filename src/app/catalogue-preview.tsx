@@ -23,6 +23,7 @@ export default function LiveCatalogue() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [invalidResponse, setInvalidResponse] = useState(false);
+  const [requestVersion, setRequestVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,11 +46,6 @@ export default function LiveCatalogue() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(page === 1);
-    setLoadingMore(page > 1);
-    setUnavailable(false);
-    setInvalidResponse(false);
-
     const params = new URLSearchParams({ page: String(page), limit: "8" });
     if (appliedQuery) params.set("q", appliedQuery);
     if (category) params.set("category", category);
@@ -79,17 +75,27 @@ export default function LiveCatalogue() {
       });
 
     return () => controller.abort();
-  }, [page, appliedQuery, category]);
+  }, [page, appliedQuery, category, requestVersion]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setLoading(true);
+    setLoadingMore(false);
+    setUnavailable(false);
+    setInvalidResponse(false);
     setPage(1);
     setAppliedQuery(query.trim().slice(0, 80));
+    setRequestVersion((version) => version + 1);
   }
 
   function chooseCategory(slug: string) {
+    setLoading(true);
+    setLoadingMore(false);
+    setUnavailable(false);
+    setInvalidResponse(false);
     setPage(1);
     setCategory(slug);
+    setRequestVersion((version) => version + 1);
   }
 
   return (
@@ -135,7 +141,7 @@ export default function LiveCatalogue() {
           <Store aria-hidden="true" />
           <h3>Catalogue momentanément indisponible</h3>
           <p>Les articles ne peuvent pas être chargés pour le moment. Réessayez un peu plus tard.</p>
-          <button type="button" onClick={() => setPage(1)}><RefreshCw size={16} /> Réessayer</button>
+          <button type="button" onClick={() => { setLoading(true); setUnavailable(false); setInvalidResponse(false); setPage(1); setRequestVersion((version) => version + 1); }}><RefreshCw size={16} /> Réessayer</button>
         </div>
       )}
       {!loading && !unavailable && invalidResponse && (
@@ -169,7 +175,7 @@ export default function LiveCatalogue() {
           </div>
           {hasMore && (
             <div className="catalogueMore">
-              <button type="button" disabled={loadingMore} onClick={() => setPage((current) => current + 1)}>
+              <button type="button" disabled={loadingMore} onClick={() => { setLoadingMore(true); setPage((current) => current + 1); }}>
                 {loadingMore ? "Chargement…" : "Voir plus d’articles"}
               </button>
             </div>
