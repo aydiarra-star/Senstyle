@@ -149,8 +149,7 @@
           "isUnique": true,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         },
         "stores_owner_subject_idx": {
           "name": "stores_owner_subject_idx",
@@ -164,8 +163,7 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         },
         "stores_status_region_idx": {
           "name": "stores_status_region_idx",
@@ -184,8 +182,7 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -267,8 +264,7 @@
           "isUnique": true,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         },
         "catalog_categories_parent_idx": {
           "name": "catalog_categories_parent_idx",
@@ -282,8 +278,7 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -393,8 +388,7 @@
           "isUnique": true,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         },
         "products_category_status_idx": {
           "name": "products_category_status_idx",
@@ -413,8 +407,7 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         },
         "products_store_status_updated_idx": {
           "name": "products_store_status_updated_idx",
@@ -438,8 +431,7 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -551,8 +543,7 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -684,8 +675,7 @@
           "isUnique": true,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         },
         "product_variants_product_active_idx": {
           "name": "product_variants_product_active_idx",
@@ -704,8 +694,7 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
-          "with": {},
-          "where": null
+          "with": {}
         }
       },
       "foreignKeys": {
