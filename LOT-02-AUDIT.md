@@ -151,3 +151,34 @@ Les éléments suivants ont été ajoutés après l'audit initial ; ils ne chang
 3. Construire une API de candidature vendeur persistée et un parcours de modération avec autorisation côté serveur.
 4. Construire les pages catalogue à partir de produits réels, puis un panier invité réellement relié à ces fiches.
 5. Implémenter la revalidation serveur des prix et du stock avant toute commande ; ne pas activer le paiement avant sélection et intégration du prestataire.
+
+
+## 11. Mise à jour — panier local et vérification du déploiement (21 décembre 2026)
+
+Le parcours de panier de préparation a été relié à la fiche produit et au panneau panier de la vitrine.
+
+- Depuis une fiche produit, une variante publiée et disponible peut être ajoutée au panier local ; les variantes sans stock ne sont pas ajoutables.
+- Le stockage navigateur utilise la clé `sen-cart`. Les lignes sont revalidées à la lecture ; les données malformées sont ignorées.
+- Les lignes identiques (produit + variante) sont regroupées ; les quantités peuvent être modifiées et les lignes supprimées.
+- Le panneau présente les lignes groupées par boutique, les sous-totaux et un total indicatif en XOF.
+- Les prix du navigateur sont des instantanés d'affichage. Aucun ordre, réservation de stock ou paiement n'est créé. Le futur checkout devra relire et revalider prix, statut de publication et stock depuis PostgreSQL.
+
+### Validation CI du commit `60095c70fd15885dcd075765463bbeac5222ef85`
+
+Exécution GitHub Actions #104 : succès complet.
+- 51 tests passés, 0 échec, 0 test ignoré.
+- ESLint : succès.
+- TypeScript `tsc --noEmit` : succès.
+- `drizzle-kit check` : succès.
+
+Le déploiement Vercel Preview correspondant est `READY` et la page d'accueil répond HTTP 200 :
+`https://senstyle-dh6wg1tgj-diarra6.vercel.app/`.
+
+### Limites opérationnelles toujours ouvertes
+
+- Les routes publiques `/api/v1/categories` et `/api/v1/catalogue` répondent actuellement HTTP 503 (`categories_unavailable` et `catalogue_unavailable`) sur cette Preview : aucune base de données de staging n'est connectée/opérationnelle pour ce catalogue.
+- En conséquence, aucune fiche produit réelle ne peut être parcourue de bout en bout sur cette Preview ; le test HTTP de la page d'accueil ne vaut pas validation interactive du panier.
+- Le test responsive visuel aux largeurs 1440, 1280, 768, 390 et 375 px et le parcours interactif réel restent à réaliser dans un navigateur graphique.
+- La migration catalogue n'a pas été exécutée sur une base de staging ou de production. Aucune migration de production n'est autorisée par ce lot.
+- La PR #4 reste non fusionnée jusqu'à la validation visuelle multi-résolution et à la validation d'une base de staging.
+
