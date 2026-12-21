@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { categories, slides, search } from "@/modules/collection";
 import { regions } from "@/modules/pilot";
+import { getSearchSuggestions, normalizeSearchHistory } from "@/modules/search";
 
 const titles = {
   menu: "Toutes les catégories",
@@ -150,7 +151,8 @@ export default function Storefront() {
     [query, setQuery] = useState(""),
     [region, setRegion] = useState("Dakar");
   const [likes, setLikes] = useState<number[]>([]),
-    [history, setHistory] = useState<Panel[]>([]);
+    [history, setHistory] = useState<Panel[]>([]),
+    [recentSearches, setRecentSearches] = useState<string[]>([]);
   const drawer = useRef<HTMLDialogElement>(null);
   const panel = history.at(-1),
     current = slides[slide],
@@ -159,8 +161,10 @@ export default function Storefront() {
     try {
       const r = localStorage.getItem("sen-region");
       const saved = JSON.parse(localStorage.getItem("sen-fav") || "[]");
+      const recent = normalizeSearchHistory(JSON.parse(localStorage.getItem("sen-search-history") || "[]"));
       queueMicrotask(() => {
         if (r && regions.includes(r)) setRegion(r);
+        setRecentSearches(recent);
         if (Array.isArray(saved))
           setLikes(
             categories.flatMap((_, i) => (saved.includes(i) ? [i] : [])),
@@ -219,8 +223,14 @@ export default function Storefront() {
       </button>
     );
   }
+  function rememberSearch(value: string) {
+    const next = normalizeSearchHistory([value, ...recentSearches]);
+    setRecentSearches(next);
+    try { localStorage.setItem("sen-search-history", JSON.stringify(next)); } catch {}
+  }
   function find(e: FormEvent) {
     e.preventDefault();
+    if (query.trim().length >= 2) rememberSearch(query.trim());
     open("search");
   }
   const searchBox = (inside = false) => (
