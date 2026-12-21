@@ -18,7 +18,7 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
 
     const categories = await database.query("SELECT id, name FROM catalog_categories ORDER BY sort_order");
     assert.deepEqual(categories.rows.map((row) => row.id), [
-      "femme", "homme", "enfant", "bebe", "accessoires", "chaussures",
+      "femme", "homme", "enfant", "bebe", "accessoires", "chaussures", "traditionnel", "beaute",
     ]);
 
     await database.query("UPDATE catalog_categories SET active = false WHERE id = $1", ["bebe"]);
