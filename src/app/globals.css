@@ -784,3 +784,50 @@ details[open] svg {
     animation: none !important;
   }
 }
+
+
+/* Search discovery: suggestions are sourced from the current editorial taxonomy. */
+.search {
+  position: relative;
+}
+.search input {
+  min-height: 42px;
+}
+.searchHistory {
+  margin-top: 30px;
+}
+.searchHistory .heading {
+  align-items: baseline;
+}
+.searchHistory h3 {
+  font-size: 20px;
+}
+.searchHistory .heading button {
+  color: var(--terra);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.historyItem {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  justify-content: flex-start;
+  text-align: left;
+  color: #514d47;
+}
+.historyItem svg {
+  color: #8a837a;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+@media (max-width: 720px) {
+  .searchHistory {
+    margin-top: 22px;
+  }
+  .historyItem {
+    min-height: 48px;
+  }
+}
