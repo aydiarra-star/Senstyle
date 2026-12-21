@@ -8,7 +8,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`;
-const { parsePublicCatalogQuery, isSafePublicMediaUrl } = await import(moduleUrl);
+const { parsePublicCatalogQuery, isSafePublicMediaUrl, isValidPublicSlug } = await import(moduleUrl);
 
 test("public catalogue query uses safe defaults and trims the search", () => {
   assert.deepEqual(parsePublicCatalogQuery(new URL("https://senstyle.test/api/v1/catalogue?q=%20Boubou%20")), {
@@ -64,4 +64,13 @@ test("public product media accepts only credential-free HTTPS URLs", () => {
   assert.equal(isSafePublicMediaUrl("javascript:alert(1)"), false);
   assert.equal(isSafePublicMediaUrl("data:image/svg+xml,unsafe"), false);
   assert.equal(isSafePublicMediaUrl("https://user:pass@cdn.example.sn/a.jpg"), false);
+});
+
+test("public product route slugs accept normalized identifiers only", () => {
+  assert.equal(isValidPublicSlug("atelier-nd ar"), false);
+  assert.equal(isValidPublicSlug("atelier-ndar"), true);
+  assert.equal(isValidPublicSlug("Boubou-2027"), true);
+  assert.equal(isValidPublicSlug("../private"), false);
+  assert.equal(isValidPublicSlug(""), false);
+  assert.equal(isValidPublicSlug("x".repeat(181)), false);
 });
