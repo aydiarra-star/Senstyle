@@ -98,10 +98,11 @@ export default function ProductDetail({
     );
   }
 
-  const availableVariants = item.variants.filter((variant) => variant.inStock);
+  const currentItem = item;
+  const availableVariants = currentItem.variants.filter((variant) => variant.inStock);
   function addToCart() {
     if (!selected || !selected.inStock) return;
-    const line: CartLine = { productId: item.id, productSlug: item.slug, productTitle: item.title, storeId: item.store.slug, storeName: item.store.name, variantId: selected.id, variantLabel: selected.label || "Standard", unitPriceXof: selected.priceXof, quantity: 1 };
+    const line: CartLine = { productId: currentItem.id, productSlug: currentItem.slug, productTitle: currentItem.title, storeId: currentItem.store.slug, storeName: currentItem.store.name, variantId: selected.id, variantLabel: selected.label || "Standard", unitPriceXof: selected.priceXof, quantity: 1 };
     if (validateCartLine(line).length) { setCartMessage("Cette variante ne peut pas être ajoutée au panier."); return; }
     try {
       const raw = localStorage.getItem("sen-cart");
