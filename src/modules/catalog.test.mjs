@@ -89,3 +89,19 @@ test("inactive variants do not satisfy publication requirements", () => {
   });
   assert.deepEqual(issues, ["variant_missing"]);
 });
+
+test("store management requires an exact authenticated owner subject", () => {
+  const { canManageStore } = await import(moduleUrl);
+  assert.equal(canManageStore("auth0|seller-1", "auth0|seller-1"), true);
+  assert.equal(canManageStore("auth0|seller-2", "auth0|seller-1"), false);
+  assert.equal(canManageStore("", "auth0|seller-1"), false);
+  assert.equal(canManageStore(null, "auth0|seller-1"), false);
+});
+
+test("public catalogue visibility requires both active store and published product", () => {
+  const { isProductPubliclyVisible } = await import(moduleUrl);
+  assert.equal(isProductPubliclyVisible("published", "active"), true);
+  assert.equal(isProductPubliclyVisible("published", "pending_review"), false);
+  assert.equal(isProductPubliclyVisible("draft", "active"), false);
+  assert.equal(isProductPubliclyVisible("paused", "active"), false);
+});
