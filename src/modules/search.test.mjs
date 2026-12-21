@@ -40,3 +40,9 @@ test("limite la longueur et le nombre d'éléments de l'historique", () => {
   assert.equal(result.length, 2);
   assert.equal(result[0].length, 80);
 });
+
+
+test("propose les nouveaux univers traditionnels et beauté", () => {
+  assert.ok(getSearchSuggestions("bazin").some((item) => item.category === "Tenues traditionnelles"));
+  assert.ok(getSearchSuggestions("maquillage").some((item) => item.category === "Beauté"));
+});
