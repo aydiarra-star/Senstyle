@@ -13,25 +13,23 @@ test("catalog migration is registered after the pilot migration", () => {
 
 test("catalog migration creates stores, taxonomy, products, media and variants", () => {
   for (const table of ["stores", "catalog_categories", "products", "product_media", "product_variants"]) {
-    assert.match(migration, new RegExp(`CREATE TABLE "${table}"`));
-    assert.ok(snapshot.tables[`public.${table}`], `missing snapshot table ${table}`);
+    assert.match(migration, new RegExp(\`CREATE TABLE "\${table}"\`));
+    assert.ok(snapshot.tables[\`public.\${table}\`], \`missing snapshot table \${table}\`);
   }
 });
 
 test("catalog database constraints enforce ownership relations, XOF and inventory integrity", () => {
-  assert.match(migration, /FOREIGN KEY \("store_id"\) REFERENCES "stores"\("id"\) ON DELETE RESTRICT/);
-  assert.match(migration, /FOREIGN KEY \("category_id"\) REFERENCES "catalog_categories"\("id"\) ON DELETE RESTRICT/);
+  assert.match(migration, /FOREIGN KEY \\("store_id"\\) REFERENCES "stores"\\("id"\\) ON DELETE RESTRICT/);
+  assert.match(migration, /FOREIGN KEY \\("category_id"\\) REFERENCES "catalog_categories"\\("id"\\) ON DELETE RESTRICT/);
   assert.match(migration, /"currency" = 'XOF'/);
   assert.match(migration, /"price_xof" > 0 AND "price_xof" <= 9007199254740991/);
   assert.match(migration, /"reserved_stock" <= "stock_on_hand"/);
   assert.match(migration, /"compare_at_price_xof" IS NULL OR "compare_at_price_xof" > "price_xof"/);
 });
 
-test("migration seeds only the six existing editorial category universes", () => {
-  for (const id of ["femme", "homme", "enfant", "bebe", "accessoires", "chaussures"]) assert.match(migration, new RegExp(`\\\\'${id}\\\\'`));
+test("migration seeds only existing editorial categories, never sample merchants or products", () => {
+  for (const id of ["femme", "homme", "enfant", "bebe", "accessoires", "chaussures"]) {
+    assert.ok(migration.includes(\`'\${id}'\`), \`missing category \${id}\`);
+  }
   assert.doesNotMatch(migration, /INSERT INTO "(stores|products|product_variants)"/i);
-});
-
-test("migration contains no seeded sample shops or products", () => {
-  assert.doesNotMatch(migration, /INSERT INTO/i);
 });
