@@ -104,3 +104,10 @@ Le schéma Drizzle et la migration additive `0001_marketplace_catalog` définiss
 Les contraintes SQL bloquent les prix non positifs ou hors plage entière sûre JavaScript, les réservations supérieures au stock, les prix comparatifs incohérents, les références invalides et les devises autres que XOF. Les règles de domaine vérifient également la propriété vendeur côté serveur et n'exposent publiquement que les produits publiés des boutiques actives.
 
 **Important :** cette migration est versionnée mais n'a été exécutée sur aucune base. Aucune authentification, API catalogue, interface vendeur, stockage média ou publication de produit n'est activé par ce lot. Les catégories sont les six univers déjà affichés dans le code ; les autres univers demandés (tenues traditionnelles et beauté) seront ajoutés avec leur parcours UI et leur taxonomie dédiée.
+
+
+## 8. Candidature vendeur — règles métier préparées (non activées)
+
+Le module `src/modules/seller-onboarding.ts` formalise la validation d'une candidature (nom de boutique, personne de contact, e-mail, région autorisée et consentement) ainsi que les transitions permises : brouillon → soumise → en examen → demande d'informations / approuvée / rejetée. Une candidature approuvée ou rejetée est terminale dans ce workflow.
+
+Ce module est volontairement pur et sans accès réseau ou base de données. Il ne crée ni compte, ni boutique, ni session et ne confère aucun rôle. L'autorisation des modérateurs, la persistance, la preuve de consentement et l'anti-abus devront être ajoutés côté serveur après sélection et configuration d'un fournisseur d'identité. Les tests couvrent les entrées invalides et les transitions interdites.
