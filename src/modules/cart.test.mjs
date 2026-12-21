@@ -41,8 +41,8 @@ test("display grouping ignores malformed and unsafe line totals", () => {
   assert.equal(groups.length, 1); assert.equal(getCartDisplayTotal([dress]), 50000);
 });
 test("aggregate total refuses unsafe precision across separate stores", () => {
-  const expensiveA = { ...dress, unitPriceXof: Math.floor(Number.MAX_SAFE_INTEGER / 2), quantity: 1 };
-  const expensiveB = { ...shoes, unitPriceXof: Math.floor(Number.MAX_SAFE_INTEGER / 2), quantity: 1 };
+  const expensiveA = { ...dress, unitPriceXof: Math.ceil(Number.MAX_SAFE_INTEGER / 2), quantity: 1 };
+  const expensiveB = { ...shoes, unitPriceXof: Math.ceil(Number.MAX_SAFE_INTEGER / 2), quantity: 1 };
   assert.equal(groupCartByStore([expensiveA, expensiveB]).length, 2);
   assert.equal(getCartDisplayTotal([expensiveA, expensiveB]), null);
 });
