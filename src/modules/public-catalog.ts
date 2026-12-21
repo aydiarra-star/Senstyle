@@ -39,3 +39,13 @@ export function parsePublicCatalogQuery(url: URL):
     issues: [],
   };
 }
+
+/** Public product media must use an absolute HTTPS URL without embedded credentials. */
+export function isSafePublicMediaUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
