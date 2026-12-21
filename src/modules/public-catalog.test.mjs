@@ -74,3 +74,62 @@ test("public product route slugs accept normalized identifiers only", () => {
   assert.equal(isValidPublicSlug(""), false);
   assert.equal(isValidPublicSlug("x".repeat(181)), false);
 });
+
+
+test("public variant serializer exposes availability but never SKU or exact stock", async () => {
+  const { serializePublicVariant } = await import(moduleUrl);
+  const serialized = serializePublicVariant({
+    id: "variant-1",
+    sku: "INTERNAL-SECRET-SKU",
+    label: "Taille M",
+    priceXof: 12500,
+    compareAtPriceXof: 15000,
+    stockOnHand: 8,
+    reservedStock: 3,
+  });
+  assert.deepEqual(serialized, {
+    id: "variant-1",
+    label: "Taille M",
+    priceXof: 12500,
+    compareAtPriceXof: 15000,
+    inStock: true,
+  });
+  assert.equal("sku" in serialized, false);
+  assert.equal("stockOnHand" in serialized, false);
+  assert.equal("reservedStock" in serialized, false);
+});
+
+test("public variant serializer reports unavailable when all stock is reserved", async () => {
+  const { serializePublicVariant } = await import(moduleUrl);
+  assert.equal(serializePublicVariant({
+    id: "variant-2",
+    label: null,
+    priceXof: 9000,
+    compareAtPriceXof: null,
+    stockOnHand: 4,
+    reservedStock: 4,
+  }).inStock, false);
+});
+
+test("public media serializer drops non-HTTPS and credential-bearing URLs", async () => {
+  const { serializePublicMedia } = await import(moduleUrl);
+  assert.deepEqual(serializePublicMedia({
+    url: "https://cdn.senstyle.sn/item.webp",
+    altText: "Boubou bleu",
+    sortOrder: 0,
+  }), {
+    url: "https://cdn.senstyle.sn/item.webp",
+    altText: "Boubou bleu",
+    sortOrder: 0,
+  });
+  assert.equal(serializePublicMedia({
+    url: "http://cdn.senstyle.sn/item.webp",
+    altText: "Image HTTP",
+    sortOrder: 1,
+  }), null);
+  assert.equal(serializePublicMedia({
+    url: "https://user:secret@cdn.senstyle.sn/item.webp",
+    altText: "Image avec identifiants",
+    sortOrder: 2,
+  }), null);
+});
