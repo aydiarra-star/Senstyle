@@ -1,0 +1,92 @@
+# SENSTYLE — Lot 02 : audit technique et trajectoire marketplace
+
+## 1. Périmètre audité
+
+Audit réalisé sur le commit `6c8cf8750ab89db48c0ed322125343395b228218`, branche `arena/071e172c-senstyle`, qui contient les travaux de vitrine, les neuf visuels JPEG, la recherche lexicale et sa suite de tests. Ce lot est une photographie du code consulté ; il ne certifie pas les services externes ni la configuration de production.
+
+## 2. Architecture existante
+
+- **Application** : Next.js 16 App Router, React 19, TypeScript strict.
+- **UI** : `src/app/storefront.tsx` concentre actuellement le header, le carrousel, les catégories, les panneaux/dialogues, les favoris locaux, la préinscription et le pied de page.
+- **Styles** : `src/app/globals.css`, CSS global avec variables de marque, règles responsive et prise en compte de `prefers-reduced-motion`.
+- **Données éditoriales** : `src/modules/collection.ts` contient six univers, trois slides et une recherche lexicale sur les catégories/tags. Ce n'est pas un moteur de recherche catalogue.
+- **Préinscription** : `src/modules/pilot.ts`, route `POST /api/v1/pilote`, table Drizzle `pilot_registrations`.
+- **Base** : PostgreSQL via `pg` et Drizzle ORM ; une seule table métier visible dans le schéma actuel.
+- **Assets** : JPEG et SVG sous `public/`.
+- **Qualité** : scripts lint, typecheck, build et tests de recherche. Le test d'intégration de préinscription dépend d'une base configurée ; le script `npm test` actuel ne l'exécute pas. Le test navigateur existant requiert Playwright/Chromium disponibles dans l'environnement.
+
+## 3. Fonctionnalités réellement présentes
+
+| Domaine | État vérifié dans le code |
+|---|---|
+| Vitrine / univers / campagnes | Présents, contenu éditorial statique |
+| Recherche | Recherche locale dans six catégories et leurs tags |
+| Favoris | Favoris d'univers conservés dans le navigateur |
+| Région | Choix local mémorisé dans le navigateur |
+| Préinscription client / vendeur | Formulaire et endpoint d'enregistrement, pas de compte créé |
+| Catalogue marchand / prix / stock | Non présent |
+| Fiche produit / variantes / avis | Non présent |
+| Panier / checkout / commandes | Non présent ; le panneau panier explique la préouverture |
+| Authentification / rôles / sessions | Non présent |
+| Espace vendeur / administration | Non présent |
+| Paiement / livraison / retours | Non intégré |
+| Diaspora / multi-devise | Non intégré |
+
+Les visuels de campagne sont des illustrations éditoriales et ne doivent pas être interprétés comme des offres ou des produits en stock. Aucun produit, vendeur, prix, avis, disponibilité ou indicateur commercial ne doit être inventé pour remplir les sections futures.
+
+## 4. Points de vigilance techniques
+
+1. `storefront.tsx` est un composant client volumineux ; le découpage doit se faire par composants cohérents sans modifier les interactions existantes.
+2. Les données de catégories et de campagne sont statiques ; elles doivent rester séparées du futur catalogue transactionnel.
+3. `search()` ne recherche que dans les six catégories et tags. Les filtres prix, taille, couleur, marque, boutique, localisation, stock et tri ne peuvent pas être fiables avant la création d'un catalogue réel.
+4. Les favoris et la région sont stockés localement ; ils ne sont pas synchronisés avec un compte.
+5. Le schéma DB visible ne contient que les préinscriptions. Ne pas bâtir un faux checkout sur cette table.
+6. La limitation de débit de la route pilote est en mémoire et par processus ; elle ne constitue pas une protection distribuée.
+7. Le layout définit `robots: noindex, nofollow`, cohérent avec une préouverture. Ne pas ouvrir l'indexation avant que les pages publiques aient un contenu réel et une validation de lancement.
+8. Les images Next sont utilisées avec `unoptimized` dans la vitrine ; évaluer le pipeline d'images avant de retirer cette option, notamment pour les formats et l'hébergement Vercel.
+9. Aucun prestataire de paiement, de livraison, d'e-mail transactionnel, de SMS ou de stockage objet n'est configuré dans le code audité.
+
+## 5. Ordre de réalisation recommandé
+
+### Lot 02A — Sécuriser et modulariser la vitrine
+- Préserver les visuels, couleurs, typographies, textes et parcours existants.
+- Extraire des composants de présentation (header, navigation, hero, catégories, panneaux, footer) sans changement fonctionnel.
+- Ajouter des tests de composants/parcours et une vérification mobile/desktop reproductible.
+- Améliorer accessibilité clavier, focus, libellés, reduced motion et chargement d'images.
+- Garder le mode préouverture et les mentions honnêtes.
+
+### Lot 02B — Modèle de catalogue réel
+- Concevoir migrations additives : boutiques, profils publics de boutique, produits, médias, catégories, variantes, prix XOF, inventaire et états de publication.
+- Définir les contraintes et index SQL, les règles de visibilité et les statuts de modération.
+- Prévoir les migrations réversibles opérationnellement, les sauvegardes et une base de staging.
+- Ne pas créer de données de démonstration dans les environnements de production.
+
+### Lot 03 — Identité et contrôle d'accès
+- Authentification, vérification d'adresse/numéro selon le fournisseur retenu, sessions sécurisées et révocables.
+- Rôles client, vendeur, modérateur et administrateur attribués côté serveur.
+- Isolation vendeur par propriétaire de ressource et tests négatifs inter-boutiques.
+- Ne jamais déduire une permission du formulaire de préinscription.
+
+### Lots 04–05 — Catalogue et découverte
+- Pages catégorie, boutique et produit reliées aux données publiées.
+- Recherche et filtres SQL réels, pagination, tri stable et états sans résultat.
+- Favoris client persistants côté serveur après authentification, avec mode invité explicitement local si conservé.
+
+### Lots 06–07 — Commandes et logistique
+- Panier et réservation de stock atomique, commande parent et sous-commandes par vendeur.
+- Calcul serveur des montants XOF et des frais de livraison depuis les zones réellement configurées.
+- États de commande, annulation, retour, idempotence et journal d'événements.
+
+### Lots 08–09 — Paiements et exploitation
+- Sélection d'un prestataire compatible après vérification contractuelle et documentaire.
+- Paiement vérifié côté serveur par webhook signé, rapprochement, idempotence et remboursements.
+- Administration, statistiques calculées sur données réelles, audit, sauvegardes restaurables, observabilité et tests de charge.
+
+## 6. Garde-fous de livraison
+
+- Chaque lot est isolé dans une branche/PR dédiée, basée sur le dernier état validé.
+- Ne pas fusionner une PR tant que CI, tests concernés et inspection visuelle mobile/desktop ne sont pas concluants.
+- Toute dépendance nouvelle doit être justifiée.
+- Aucune clé secrète dans le client, le dépôt ou les logs.
+- Ne pas activer les paiements, commandes ou promesses de livraison avant les intégrations réelles et leurs tests.
+- Préserver la branche et les changements de la PR #3 ; ce document est ajouté sur une branche distincte.
