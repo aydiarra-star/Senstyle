@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronRight, Store } from "lucide-react";
+import { ChevronRight, Store, ShoppingBag } from "lucide-react";
+import { addCartLine, type CartLine, validateCartLine } from "@/modules/cart";
 import {
   formatXof,
   parsePublicCataloguePage,
@@ -22,6 +23,7 @@ export default function ProductDetail({
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -97,6 +99,19 @@ export default function ProductDetail({
   }
 
   const availableVariants = item.variants.filter((variant) => variant.inStock);
+  function addToCart() {
+    if (!selected || !selected.inStock) return;
+    const line: CartLine = { productId: item.id, productSlug: item.slug, productTitle: item.title, storeId: item.store.slug, storeName: item.store.name, variantId: selected.id, variantLabel: selected.label || "Standard", unitPriceXof: selected.priceXof, quantity: 1 };
+    if (validateCartLine(line).length) { setCartMessage("Cette variante ne peut pas être ajoutée au panier."); return; }
+    try {
+      const raw = localStorage.getItem("sen-cart");
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      const current = Array.isArray(parsed) ? parsed.filter((entry): entry is CartLine => validateCartLine(entry).length === 0) : [];
+      localStorage.setItem("sen-cart", JSON.stringify(addCartLine(current, line)));
+      window.dispatchEvent(new Event("sen-cart-updated"));
+      setCartMessage("Article ajouté à votre panier sur cet appareil.");
+    } catch { setCartMessage("Le panier local est indisponible. Vérifiez les réglages de votre navigateur."); }
+  }
 
   return (
     <main className="productDetail">
@@ -159,11 +174,13 @@ export default function ProductDetail({
           ) : (
             <p>Aucune variante n’est actuellement disponible.</p>
           )}
+          <button className="productAddToCart" type="button" disabled={!selected || !selected.inStock} onClick={addToCart}><ShoppingBag size={18} aria-hidden="true" /> Ajouter au panier</button>
+          {cartMessage && <p className="productCartMessage" role="status">{cartMessage}</p>}
           <span className="productAvailability">
             {selected ? "Cette variante est indiquée disponible par la boutique." : "Disponibilité non confirmée."}
           </span>
           <div className="productPrelaunch">
-            SENSTYLE est en préouverture. La consultation du catalogue est disponible, mais les commandes et paiements ne sont pas encore ouverts.
+            Votre panier est une liste locale de préparation. SENSTYLE est en préouverture : aucune commande ni aucun paiement ne sont encore ouverts.
           </div>
         </section>
       </div>
