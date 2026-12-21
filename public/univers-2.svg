@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1080" viewBox="0 0 900 1080" role="img" aria-labelledby="t d">
+ <title id="t">ENFANT</title><desc id="d">Illustration éditoriale mode inspirée des couleurs et matières du Sénégal.</desc>
+ <defs><linearGradient id="wash" x2="1" y2="1"><stop stop-color="#e8e1d3"/><stop offset="1" stop-color="#d6c8b3"/></linearGradient><pattern id="grain" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="4" cy="8" r="1" fill="#51483d" opacity=".08"/></pattern></defs>
+ <rect width="100%" height="100%" fill="url(#wash)"/><circle cx="690" cy="180" r="220" fill="#b2a28d" opacity=".14"/>
+ <path d="M0 885.5999999999999 Q270 777.6 495.00000000000006 950.4 T900 842.4 V1080 H0Z" fill="#b2a28d" opacity=".13"/>
+ <g transform="translate(450 270) scale(0.57)">
+ <ellipse cx="0" cy="8" rx="116" ry="25" fill="#51483d" opacity=".10"/>
+ <path d="M-55 130 Q-105 185 -125 420 L-145 680 Q0 720 145 680 L120 410 Q100 190 55 130Z" fill="#b66c58"/>
+ <path d="M-55 132 Q0 178 55 132 L90 330 Q0 370 -90 330Z" fill="#d6c8b3" opacity=".8"/>
+ <path d="M-55 138 Q-110 160 -145 260 L-180 480 Q-160 510 -130 493 L-65 300Z" fill="#b77a5b"/>
+ <path d="M55 138 Q110 160 145 260 L180 480 Q160 510 130 493 L65 300Z" fill="#b77a5b"/>
+ <path d="M-43 660 L-60 910 L-10 910 L15 680Z M40 675 L48 910 L98 910 L80 650Z" fill="#51483d"/>
+ <path d="M-68 906 Q-30 880 2 906 L12 940 L-82 940Z M44 906 Q78 882 112 906 L125 940 L42 940Z" fill="#b2a28d"/>
+ <rect x="-28" y="58" width="56" height="100" rx="22" fill="#b77a5b"/>
+ <ellipse cx="0" cy="0" rx="83" ry="104" fill="#b77a5b"/>
+ <path d="M-85 4 Q-105 -115 0 -120 Q100 -115 85 12 Q60 -50 0 -52 Q-58 -50 -85 4Z" fill="#51483d"/>
+ <path d="M-82 24 Q-75 105 -20 112" fill="none" stroke="#51483d" stroke-width="9" opacity=".25"/>
+ <circle cx="-28" cy="6" r="5" fill="#51483d"/><circle cx="28" cy="6" r="5" fill="#51483d"/>
+ <path d="M-16 45 Q0 55 16 45" fill="none" stroke="#51483d" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <g fill="#51483d" font-family="Georgia,serif"><text x="64" y="100" font-size="25" letter-spacing="7" opacity=".8">SENSTYLE</text>
+ <text x="64" y="985" font-size="54" letter-spacing="1">ENFANT</text>
+ <text x="67" y="1032" font-size="18" letter-spacing="5" opacity=".72">STYLE · CULTURE · SÉNÉGAL</text></g>
+ <rect width="100%" height="100%" fill="url(#grain)"/></svg>
