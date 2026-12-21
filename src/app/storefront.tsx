@@ -248,7 +248,13 @@ export default function Storefront() {
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Recherche"
         placeholder="Rechercher un article, une catégorie..."
+        list={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}
       />
+      <datalist id={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}>
+        {getSearchSuggestions(query).map((item) => (
+          <option key={`${item.category}-${item.label}`} value={item.label} />
+        ))}
+      </datalist>
     </form>
   );
   const join = (
@@ -469,6 +475,17 @@ export default function Storefront() {
                   : "Aucun univers trouvé. Essayez « robes » ou « baskets »."}
               </p>
               {results.length ? rows(results) : explore}
+              {!query.trim() && recentSearches.length > 0 && (
+                <section className="searchHistory" aria-label="Recherches récentes">
+                  <div className="heading">
+                    <h3>Recherches récentes</h3>
+                    <button type="button" onClick={() => { setRecentSearches([]); try { localStorage.removeItem("sen-search-history"); } catch {} }}>Effacer</button>
+                  </div>
+                  {recentSearches.map((item) => (
+                    <button className="historyItem" type="button" key={item} onClick={() => setQuery(item)}><Search size={16} />{item}</button>
+                  ))}
+                </section>
+              )}
             </>
           )}
           {typeof panel === "number" && (
