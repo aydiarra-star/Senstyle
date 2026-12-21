@@ -49,3 +49,8 @@ export function isSafePublicMediaUrl(value: string): boolean {
     return false;
   }
 }
+
+/** Slugs are route identifiers, not arbitrary paths or user-provided SQL fragments. */
+export function isValidPublicSlug(value: string): boolean {
+  return /^[a-z0-9][a-z0-9-]{0,179}$/i.test(value);
+}
