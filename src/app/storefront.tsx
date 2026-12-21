@@ -43,7 +43,7 @@ const titles = {
   privacy: "Confidentialité",
 };
 type Panel = keyof typeof titles | number;
-const image = (i: number) => `/univers-${i}.jpg`;
+const image = (i: number) => i === 6 ? "/univers-6.svg" : i === 7 ? "/univers-7.svg" : `/univers-${i}.jpg`;
 function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Senstyle, accueil">
