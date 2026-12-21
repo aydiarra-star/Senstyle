@@ -578,7 +578,7 @@ export default function Storefront() {
                     <p className="cartSubtotal">Sous-total indicatif · {formatXof(group.subtotalXof)}</p>
                   </section>
                 ))}
-                <div className="cartGrandTotal"><span>Total indicatif</span><strong>{formatXof(cartTotal)}</strong></div>
+                <div className="cartGrandTotal"><span>Total indicatif</span><strong>{cartTotal === null ? "Total trop élevé pour être calculé" : formatXof(cartTotal)}</strong></div>
                 <p className="cartDisclaimer">Aucune commande n’est créée et aucun paiement n’est possible pour le moment.</p>
                 <button className="cartClear" type="button" onClick={() => persistCart([])}>Vider le panier</button>
               </section>
