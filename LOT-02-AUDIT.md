@@ -90,3 +90,17 @@ Les visuels de campagne sont des illustrations éditoriales et ne doivent pas ê
 - Aucune clé secrète dans le client, le dépôt ou les logs.
 - Ne pas activer les paiements, commandes ou promesses de livraison avant les intégrations réelles et leurs tests.
 - Préserver la branche et les changements de la PR #3 ; ce document est ajouté sur une branche distincte.
+
+
+## 7. Fondations du catalogue — lot 02B (préparé, non activé)
+
+Le schéma Drizzle et la migration additive `0001_marketplace_catalog` définissent désormais :
+- `stores` : propriétaire lié à un sujet d'identité authentifié, slug, région et statut de validation ;
+- `catalog_categories` : taxonomie éditoriale existante, initialisée avec les six univers déjà présents dans la vitrine ;
+- `products` : rattachement boutique/catégorie, slug par boutique, description, statut et devise XOF ;
+- `product_media` : médias ordonnés et texte alternatif ;
+- `product_variants` : SKU, prix FCFA entier, prix comparatif, stock physique, stock réservé et activation.
+
+Les contraintes SQL bloquent les prix non positifs ou hors plage entière sûre JavaScript, les réservations supérieures au stock, les prix comparatifs incohérents, les références invalides et les devises autres que XOF. Les règles de domaine vérifient également la propriété vendeur côté serveur et n'exposent publiquement que les produits publiés des boutiques actives.
+
+**Important :** cette migration est versionnée mais n'a été exécutée sur aucune base. Aucune authentification, API catalogue, interface vendeur, stockage média ou publication de produit n'est activé par ce lot. Les catégories sont les six univers déjà affichés dans le code ; les autres univers demandés (tenues traditionnelles et beauté) seront ajoutés avec leur parcours UI et leur taxonomie dédiée.
