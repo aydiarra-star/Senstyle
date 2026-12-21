@@ -104,31 +104,53 @@ export const slides = [
     ids: [4, 5],
   },
 ];
+const ignored = new Set(["de", "des", "du", "les", "la", "le", "pour", "je", "cherche", "une", "un", "et", "en", "au", "a"]);
+const aliases: Record<string, string[]> = {
+  vetement: ["robe", "chemise", "t-shirt", "pantalon", "jupe"],
+  habit: ["robe", "chemise", "t-shirt", "pantalon"],
+  habits: ["robe", "chemise", "t-shirt", "pantalon"],
+  basket: ["baskets", "sneakers"],
+  sneaker: ["sneakers", "baskets"],
+  chaussure: ["chaussures", "baskets", "sandales", "mocassins"],
+  sac: ["sacs"],
+  bijou: ["bijoux"],
+  lunette: ["lunettes"],
+  montre: ["montres"],
+  robe: ["robes"],
+  enfant: ["fille", "garcon", "uniforme"],
+  bebe: ["body", "pyjama", "chausson", "bonnet"],
+  homme: ["chemise", "polo", "costume", "boubou"],
+  femme: ["robe", "ensemble", "jupe", "top", "voile", "boubou"],
+};
+const broadTerms = new Set(["mode", "vetement", "habit", "shopping", "collection"]);
 function tokens(value: string) {
   return value
     .normalize("NFD")
-    .replace(/\p{M}/gu, "")
+    .replace(/\\p{M}/gu, "")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .filter((x) => x.length > 1 && !['de', 'des', 'du', 'les', 'la', 'le', 'pour', 'je', 'cherche', 'une', 'un', 'et', 'en', 'au'].includes(x))
+    .filter((x) => x.length > 1 && !ignored.has(x))
     .map((x) => x.replace(/s$/, ""));
 }
 export function search(text: string) {
   const terms = tokens(text);
+  if (!terms.length || terms.some((term) => broadTerms.has(term))) {
+    return categories.map((_, i) => i);
+  }
+  const expanded = terms.flatMap((term) => aliases[term] ?? [term]);
   const names = categories.map((c) => tokens(c.name)[0]);
-  const specific = terms.filter(
-    (x) =>
-      !names.includes(x) &&
-      categories.some((c) => tokens(c.tags.join(" ")).includes(x)),
+  const categoryTerms = terms.filter((term) => names.includes(term));
+  const productTerms = expanded.filter((term) =>
+    categories.some((c) => tokens(c.tags.join(" ")).some((word) => word === term || word.startsWith(term))),
   );
+  const effective = productTerms.length ? productTerms : expanded;
   return categories.flatMap((c, i) => {
     const words = tokens([c.name, ...c.tags].join(" "));
-    const match = specific.length
-      ? specific.every((x) => words.includes(x)) &&
-        (!terms.some((x) => names.includes(x)) ||
-          terms.includes(names[i]) ||
-          i > 3)
-      : terms.some((x) => words.some((w) => w.startsWith(x)));
-    return match || !text.trim() ? [i] : [];
+    const categoryMatches = !categoryTerms.length || categoryTerms.includes(names[i]) ||
+      (categoryTerms.includes("enfant") && i === 3);
+    const matches = effective.some((term) =>
+      words.some((word) => word === term || word.startsWith(term)),
+    );
+    return categoryMatches && matches ? [i] : [];
   });
 }
