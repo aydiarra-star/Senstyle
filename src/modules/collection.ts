@@ -146,8 +146,7 @@ export function search(text: string) {
   const effective = productTerms.length ? productTerms : expanded;
   return categories.flatMap((c, i) => {
     const words = tokens([c.name, ...c.tags].join(" "));
-    const categoryMatches = !categoryTerms.length || categoryTerms.includes(names[i]) ||
-;
+    const categoryMatches = !categoryTerms.length || categoryTerms.includes(names[i]);
     const matches = effective.some((term) =>
       words.some((word) => word === term || word.startsWith(term)),
     );
