@@ -19,7 +19,7 @@ function normalize(value: string) {
 /** Suggestions are derived only from the editorial categories already in the app. */
 export function getSearchSuggestions(query: string, limit = 6): SearchSuggestion[] {
   const needle = normalize(query);
-  if (!needle || !Number.isInteger(limit) || limit < 1) return [];
+  if (needle.length < 2 || !Number.isInteger(limit) || limit < 1) return [];
 
   const results: SearchSuggestion[] = [];
   const seen = new Set<string>();
