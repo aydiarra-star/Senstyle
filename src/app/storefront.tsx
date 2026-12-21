@@ -269,6 +269,7 @@ export default function Storefront() {
   );
   return (
     <>
+      <a className="skipLink" href="#main-content">Aller au contenu principal</a>
       <header>
         <div className="bar">
           <div className="wrap">
@@ -340,7 +341,7 @@ export default function Storefront() {
           </div>
         </nav>
       </header>
-      <main>
+      <main id="main-content">
         <section className="hero" aria-label="Campagnes">
           <Image
             key={slide}
@@ -349,7 +350,7 @@ export default function Storefront() {
             alt=""
             fill
             priority
-            unoptimized
+            sizes="100vw"
           />
           <div className="wrap heroInner">
             <div className="copy" aria-live="polite" key={slide}>
@@ -401,7 +402,7 @@ export default function Storefront() {
           <div className="tiles">
             {categories.map((c, i) => (
               <button className="tile" key={c.name} onClick={() => open(i)}>
-                <Image src={image(i)} alt="" fill unoptimized />
+                <Image src={image(i)} alt="" fill sizes="(max-width: 720px) 44vw, (max-width: 900px) 29vw, 15vw" />
                 <span>
                   {c.name}
                   <ArrowUpRight size={19} />
