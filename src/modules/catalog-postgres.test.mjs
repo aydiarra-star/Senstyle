@@ -51,6 +51,13 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
 
     await assert.rejects(
       database.query(
+        "INSERT INTO product_variants (product_id, sku, price_xof) VALUES ($1, $2, $3)",
+        [productId, "bb-001", 26000],
+      ),
+      /product_variants_product_sku_unique/,
+    );
+    await assert.rejects(
+      database.query(
         "INSERT INTO product_variants (product_id, sku, price_xof, stock_on_hand, reserved_stock) VALUES ($1, $2, $3, $4, $5)",
         [productId, "BB-002", 15000, 2, 3],
       ),
