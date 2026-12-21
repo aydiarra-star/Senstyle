@@ -394,10 +394,10 @@
         "products_store_id_stores_id_fk": {
           "name": "products_store_id_stores_id_fk",
           "tableFrom": "products",
-          "tableTo": [
+          "tableTo": "stores",
+          "columnsFrom": [
             "store_id"
           ],
-          "columnsFrom": "stores",
           "columnsTo": [
             "id"
           ],
@@ -407,10 +407,10 @@
         "products_category_id_catalog_categories_id_fk": {
           "name": "products_category_id_catalog_categories_id_fk",
           "tableFrom": "products",
-          "tableTo": [
+          "tableTo": "catalog_categories",
+          "columnsFrom": [
             "category_id"
           ],
-          "columnsFrom": "catalog_categories",
           "columnsTo": [
             "id"
           ],
@@ -499,10 +499,10 @@
         "product_media_product_id_products_id_fk": {
           "name": "product_media_product_id_products_id_fk",
           "tableFrom": "product_media",
-          "tableTo": [
+          "tableTo": "products",
+          "columnsFrom": [
             "product_id"
           ],
-          "columnsFrom": "products",
           "columnsTo": [
             "id"
           ],
@@ -636,10 +636,10 @@
         "product_variants_product_id_products_id_fk": {
           "name": "product_variants_product_id_products_id_fk",
           "tableFrom": "product_variants",
-          "tableTo": [
+          "tableTo": "products",
+          "columnsFrom": [
             "product_id"
           ],
-          "columnsFrom": "products",
           "columnsTo": [
             "id"
           ],
