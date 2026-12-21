@@ -126,7 +126,7 @@ const broadTerms = new Set(["mode", "vetement", "habit", "shopping", "collection
 function tokens(value: string) {
   return value
     .normalize("NFD")
-    .replace(/\\p{M}/gu, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((x) => x.length > 1 && !ignored.has(x))
