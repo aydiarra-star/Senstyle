@@ -18,3 +18,4 @@ jobs:
       - run: npm test
       - run: npm run lint
       - run: npm run typecheck
+      - run: DATABASE_URL=postgres://localhost:5432/senstyle_ci npm run db:check
