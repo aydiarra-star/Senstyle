@@ -26,6 +26,7 @@ import {
 import { categories, slides, search } from "@/modules/collection";
 import { regions } from "@/modules/pilot";
 import { getSearchSuggestions, normalizeSearchHistory } from "@/modules/search";
+import LiveCatalogue from "@/app/catalogue-preview";
 
 const titles = {
   menu: "Toutes les catégories",
@@ -411,6 +412,7 @@ export default function Storefront() {
             ))}
           </div>
         </section>
+        <LiveCatalogue />
         <section className="wrap promo">
           <div>
             <div className="eyebrow">Créateurs & boutiques du Sénégal</div>
