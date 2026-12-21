@@ -26,7 +26,7 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
       "SELECT id FROM catalog_categories WHERE active = true ORDER BY sort_order ASC, name ASC",
     );
     assert.deepEqual(publicCategories.rows.map((row) => row.id), [
-      "femme", "homme", "enfant", "accessoires", "chaussures",
+      "femme", "homme", "enfant", "accessoires", "chaussures", "traditionnel", "beaute",
     ]);
 
     const store = await database.query(
