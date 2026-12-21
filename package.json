@@ -7,7 +7,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/modules/collection.test.mjs src/modules/search.test.mjs src/modules/catalog.test.mjs"
+    "test": "node --test src/modules/collection.test.mjs src/modules/search.test.mjs src/modules/catalog.test.mjs src/modules/catalog-migration.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
