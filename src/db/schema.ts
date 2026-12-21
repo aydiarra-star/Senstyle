@@ -133,7 +133,7 @@ export const productVariants = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
-    uniqueIndex("product_variants_product_sku_unique").on(t.productId, t.sku),
+    uniqueIndex("product_variants_product_sku_unique").on(t.productId, sql`lower(${t.sku})`),
     index("product_variants_product_active_idx").on(t.productId, t.active),
     check("product_variants_sku_nonempty", sql`length(trim(${t.sku})) > 0`),
     check("product_variants_price_positive", sql`${t.priceXof} > 0 AND ${t.priceXof} <= 9007199254740991`),
