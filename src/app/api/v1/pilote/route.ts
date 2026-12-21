@@ -1,0 +1,46 @@
+import { db } from "@/db";
+import { registrations } from "@/db/schema";
+import { parseRegistration } from "@/modules/pilot";
+
+let start = 0,
+  count = 0;
+export async function POST(request: Request) {
+  const fail = (status: number) => Response.json({ ok: false }, { status });
+  if (request.headers.get("sec-fetch-site") === "cross-site") return fail(403);
+  if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
+    return fail(415);
+  if (Number(request.headers.get("content-length")) > 2048) return fail(413);
+  const now = Date.now();
+  if (now - start > 60000) {
+    start = now;
+    count = 0;
+  }
+  if (++count > 60) return fail(429);
+  let data;
+  try {
+    const reader = request.body?.getReader();
+    if (!reader) return fail(400);
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > 2048) {
+        await reader.cancel();
+        return fail(413);
+      }
+      chunks.push(value);
+    }
+    data = parseRegistration(JSON.parse(Buffer.concat(chunks).toString()));
+  } catch {
+    return fail(400);
+  }
+  if (!data) return fail(422);
+  try {
+    await db.insert(registrations).values(data).onConflictDoNothing();
+    return Response.json({ ok: true }, { status: 202 });
+  } catch {
+    return fail(503);
+  }
+}
