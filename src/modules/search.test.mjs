@@ -33,6 +33,9 @@ test("rejette les historiques invalides, les doublons et les requêtes trop cour
   assert.deepEqual(normalizeSearchHistory(["Robes", " robes ", "", 42, "Sacs", "SACS"]), ["Robes", "Sacs"]);
   assert.deepEqual(normalizeSearchHistory(null), []);
   assert.deepEqual(normalizeSearchHistory(["a"]), []);
+  assert.deepEqual(normalizeSearchHistory(["Robes", "Sacs"], 0), []);
+  assert.deepEqual(normalizeSearchHistory(["Robes", "Sacs"], -1), []);
+  assert.deepEqual(normalizeSearchHistory(["Robes", "Sacs"], 1.5), []);
 });
 
 test("limite la longueur et le nombre d'éléments de l'historique", () => {
