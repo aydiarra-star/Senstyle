@@ -6,6 +6,7 @@ let start = 0,
   count = 0;
 export async function POST(request: Request) {
   const fail = (status: number) => Response.json({ ok: false }, { status });
+  if (!process.env.DATABASE_URL) return fail(503);
   if (request.headers.get("sec-fetch-site") === "cross-site") return fail(403);
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
     return fail(415);
