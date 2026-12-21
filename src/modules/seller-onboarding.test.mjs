@@ -50,7 +50,7 @@ test("names with control or markup characters and excessive lengths are rejected
 test("email is trimmed and capped at the address standard maximum", () => {
   assert.deepEqual(validateSellerApplication({
     ...validApplication,
-    email: ` ${"a".repeat(245)}@x.io `,
+    email: ` ${"a".repeat(250)}@x.io `,
   }, regions), ["email_invalid"]);
   assert.deepEqual(validateSellerApplication({
     ...validApplication,
