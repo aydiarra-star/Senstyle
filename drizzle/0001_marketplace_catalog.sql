@@ -33,7 +33,9 @@ INSERT INTO "catalog_categories" ("id", "name", "slug", "sort_order") VALUES
   ('enfant', 'Enfant', 'enfant', 30),
   ('bebe', 'Bébé', 'bebe', 40),
   ('accessoires', 'Accessoires', 'accessoires', 50),
-  ('chaussures', 'Chaussures', 'chaussures', 60);--> statement-breakpoint
+  ('chaussures', 'Chaussures', 'chaussures', 60),
+  ('traditionnel', 'Tenues traditionnelles', 'tenues-traditionnelles', 70),
+  ('beaute', 'Beauté', 'beaute', 80);--> statement-breakpoint
 CREATE INDEX "catalog_categories_parent_idx" ON "catalog_categories" USING btree ("parent_id");--> statement-breakpoint
 CREATE TABLE "products" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
