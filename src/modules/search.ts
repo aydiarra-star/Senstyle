@@ -44,7 +44,7 @@ export function getSearchSuggestions(query: string, limit = 6): SearchSuggestion
 }
 
 export function normalizeSearchHistory(value: unknown, limit = 6): string[] {
-  if (!Array.isArray(value)) return [];
+  if (!Array.isArray(value) || !Number.isInteger(limit) || limit < 1) return [];
   const unique = new Set<string>();
   for (const item of value) {
     if (typeof item !== "string") continue;
