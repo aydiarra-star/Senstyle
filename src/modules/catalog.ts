@@ -85,3 +85,21 @@ export function validateProductForPublication(
   }
   return [...new Set(issues)];
 }
+
+/** A store is manageable only by the authenticated subject loaded server-side. */
+export function canManageStore(
+  authenticatedSubject: string | null | undefined,
+  storeOwnerSubject: string,
+): boolean {
+  return typeof authenticatedSubject === "string" &&
+    authenticatedSubject.length > 0 &&
+    authenticatedSubject === storeOwnerSubject;
+}
+
+/** Public catalogue queries must enforce both publication and store approval. */
+export function isProductPubliclyVisible(
+  status: ProductStatus,
+  owningStoreStatus: StoreStatus,
+): boolean {
+  return status === "published" && owningStoreStatus === "active";
+}
