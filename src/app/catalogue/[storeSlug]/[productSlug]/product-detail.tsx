@@ -25,8 +25,6 @@ export default function ProductDetail({
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setUnavailable(false);
     fetch(
       `/api/v1/catalogue/${encodeURIComponent(storeSlug)}/${encodeURIComponent(productSlug)}`,
       { signal: controller.signal },
