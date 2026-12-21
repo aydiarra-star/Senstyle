@@ -75,7 +75,7 @@ CREATE TABLE "product_variants" (
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "product_variants_sku_nonempty" CHECK (length(trim("sku")) > 0),
-  CONSTRAINT "product_variants_price_positive" CHECK ("price_xof" > 0),
+  CONSTRAINT "product_variants_price_positive" CHECK ("price_xof" > 0 AND "price_xof" <= 9007199254740991),
   CONSTRAINT "product_variants_compare_price_valid" CHECK ("compare_at_price_xof" IS NULL OR "compare_at_price_xof" > "price_xof"),
   CONSTRAINT "product_variants_stock_nonnegative" CHECK ("stock_on_hand" >= 0 AND "reserved_stock" >= 0 AND "reserved_stock" <= "stock_on_hand"),
   CONSTRAINT "product_variants_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE
