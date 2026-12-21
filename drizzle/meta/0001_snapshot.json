@@ -722,7 +722,7 @@
         },
         "product_variants_price_positive": {
           "name": "product_variants_price_positive",
-          "value": "\"price_xof\" > 0"
+          "value": "\"price_xof\" > 0 AND \"price_xof\" <= 9007199254740991"
         },
         "product_variants_compare_price_valid": {
           "name": "product_variants_compare_price_valid",
