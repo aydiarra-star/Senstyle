@@ -7,7 +7,7 @@ import {
   productVariants,
   stores,
 } from "@/db/schema";
-import { parsePublicCatalogQuery } from "@/modules/public-catalog";
+import { isSafePublicMediaUrl, parsePublicCatalogQuery } from "@/modules/public-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +79,6 @@ export async function GET(request: Request) {
       db.select({
         id: productVariants.id,
         productId: productVariants.productId,
-        sku: productVariants.sku,
         label: productVariants.label,
         priceXof: productVariants.priceXof,
         compareAtPriceXof: productVariants.compareAtPriceXof,
@@ -108,7 +107,7 @@ export async function GET(request: Request) {
     }
     const mediaByProduct = new Map<string, typeof media>();
     for (const item of media) {
-      if (!/^https:\\/\\//i.test(item.url)) continue;
+      if (!isSafePublicMediaUrl(item.url)) continue;
       const current = mediaByProduct.get(item.productId) ?? [];
       current.push(item);
       mediaByProduct.set(item.productId, current);
@@ -124,11 +123,10 @@ export async function GET(request: Request) {
       category: { name: row.categoryName, slug: row.categorySlug },
       variants: (variantsByProduct.get(row.id) ?? []).map((variant) => ({
         id: variant.id,
-        sku: variant.sku,
         label: variant.label,
         priceXof: variant.priceXof,
         compareAtPriceXof: variant.compareAtPriceXof,
-        availableStock: variant.stockOnHand - variant.reservedStock,
+        inStock: variant.stockOnHand > variant.reservedStock,
       })),
       media: (mediaByProduct.get(row.id) ?? []).map((item) => ({
         url: item.url,
