@@ -7,7 +7,11 @@ import {
   productVariants,
   stores,
 } from "@/db/schema";
-import { isSafePublicMediaUrl, parsePublicCatalogQuery } from "@/modules/public-catalog";
+import {
+  parsePublicCatalogQuery,
+  serializePublicMedia,
+  serializePublicVariant,
+} from "@/modules/public-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -107,7 +111,6 @@ export async function GET(request: Request) {
     }
     const mediaByProduct = new Map<string, typeof media>();
     for (const item of media) {
-      if (!isSafePublicMediaUrl(item.url)) continue;
       const current = mediaByProduct.get(item.productId) ?? [];
       current.push(item);
       mediaByProduct.set(item.productId, current);
@@ -121,18 +124,10 @@ export async function GET(request: Request) {
       createdAt: row.createdAt,
       store: { name: row.storeName, slug: row.storeSlug },
       category: { name: row.categoryName, slug: row.categorySlug },
-      variants: (variantsByProduct.get(row.id) ?? []).map((variant) => ({
-        id: variant.id,
-        label: variant.label,
-        priceXof: variant.priceXof,
-        compareAtPriceXof: variant.compareAtPriceXof,
-        inStock: variant.stockOnHand > variant.reservedStock,
-      })),
-      media: (mediaByProduct.get(row.id) ?? []).map((item) => ({
-        url: item.url,
-        altText: item.altText,
-        sortOrder: item.sortOrder,
-      })),
+      variants: (variantsByProduct.get(row.id) ?? []).map(serializePublicVariant),
+      media: (mediaByProduct.get(row.id) ?? [])
+        .map(serializePublicMedia)
+        .filter((item) => item !== null),
     }));
 
     return Response.json(
