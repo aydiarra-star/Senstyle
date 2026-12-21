@@ -27,6 +27,13 @@ CREATE TABLE "catalog_categories" (
   CONSTRAINT "catalog_categories_name_nonempty" CHECK (length(trim("name")) > 0)
 );--> statement-breakpoint
 CREATE UNIQUE INDEX "catalog_categories_slug_unique" ON "catalog_categories" USING btree ("slug");--> statement-breakpoint
+INSERT INTO "catalog_categories" ("id", "name", "slug", "sort_order") VALUES
+  ('femme', 'Femme', 'femme', 10),
+  ('homme', 'Homme', 'homme', 20),
+  ('enfant', 'Enfant', 'enfant', 30),
+  ('bebe', 'Bébé', 'bebe', 40),
+  ('accessoires', 'Accessoires', 'accessoires', 50),
+  ('chaussures', 'Chaussures', 'chaussures', 60);--> statement-breakpoint
 CREATE INDEX "catalog_categories_parent_idx" ON "catalog_categories" USING btree ("parent_id");--> statement-breakpoint
 CREATE TABLE "products" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
