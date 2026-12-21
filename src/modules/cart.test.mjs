@@ -55,7 +55,9 @@ test("adding the same variant merges quantities without exceeding the cap", () =
   const twice = addCartLine(once, { ...dress, quantity: 3 });
   assert.equal(twice.length, 1);
   assert.equal(twice[0].quantity, 5);
-  const capped = addCartLine(twice, { ...dress, quantity: 100 });
+  const rejected = addCartLine(twice, { ...dress, quantity: 100 });
+  assert.equal(rejected[0].quantity, 5);
+  const capped = addCartLine(twice, { ...dress, quantity: 94 });
   assert.equal(capped[0].quantity, MAX_CART_QUANTITY);
 });
 
