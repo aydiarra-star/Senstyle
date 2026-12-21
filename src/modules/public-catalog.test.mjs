@@ -8,7 +8,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`;
-const { parsePublicCatalogQuery } = await import(moduleUrl);
+const { parsePublicCatalogQuery, isSafePublicMediaUrl } = await import(moduleUrl);
 
 test("public catalogue query uses safe defaults and trims the search", () => {
   assert.deepEqual(parsePublicCatalogQuery(new URL("https://senstyle.test/api/v1/catalogue?q=%20Boubou%20")), {
@@ -55,4 +55,13 @@ test("empty optional filters are valid", () => {
     value: { query: "", category: "", page: 1, limit: 24 },
     issues: [],
   });
+});
+
+test("public product media accepts only credential-free HTTPS URLs", () => {
+  assert.equal(isSafePublicMediaUrl("https://cdn.example.sn/product.jpg"), true);
+  assert.equal(isSafePublicMediaUrl("http://cdn.example.sn/product.jpg"), false);
+  assert.equal(isSafePublicMediaUrl("/product.jpg"), false);
+  assert.equal(isSafePublicMediaUrl("javascript:alert(1)"), false);
+  assert.equal(isSafePublicMediaUrl("data:image/svg+xml,unsafe"), false);
+  assert.equal(isSafePublicMediaUrl("https://user:pass@cdn.example.sn/a.jpg"), false);
 });
