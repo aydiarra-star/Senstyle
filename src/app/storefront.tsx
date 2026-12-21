@@ -26,6 +26,8 @@ import {
 import { categories, slides, search } from "@/modules/collection";
 import { regions } from "@/modules/pilot";
 import { getSearchSuggestions, normalizeSearchHistory } from "@/modules/search";
+import { formatXof } from "@/modules/catalogue-view";
+import { getCartDisplayTotal, groupCartByStore, setCartLineQuantity, removeCartLine, validateCartLine, type CartLine } from "@/modules/cart";
 import LiveCatalogue from "@/app/catalogue-preview";
 
 const titles = {
@@ -154,6 +156,7 @@ export default function Storefront() {
   const [likes, setLikes] = useState<number[]>([]),
     [history, setHistory] = useState<Panel[]>([]),
     [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [cartLines, setCartLines] = useState<CartLine[]>([]);
   const drawer = useRef<HTMLDialogElement>(null);
   const panel = history.at(-1),
     current = slides[slide],
@@ -173,6 +176,26 @@ export default function Storefront() {
       });
     } catch {}
   }, []);
+  useEffect(() => {
+    const loadCart = () => {
+      try {
+        const raw = localStorage.getItem("sen-cart");
+        const parsed: unknown = raw ? JSON.parse(raw) : [];
+        setCartLines(Array.isArray(parsed) ? parsed.filter((entry): entry is CartLine => validateCartLine(entry).length === 0) : []);
+      } catch { setCartLines([]); }
+    };
+    loadCart();
+    window.addEventListener("sen-cart-updated", loadCart);
+    window.addEventListener("storage", loadCart);
+    return () => { window.removeEventListener("sen-cart-updated", loadCart); window.removeEventListener("storage", loadCart); };
+  }, []);
+  function persistCart(next: CartLine[]) {
+    setCartLines(next);
+    try { localStorage.setItem("sen-cart", JSON.stringify(next)); } catch {}
+  }
+  const cartGroups = groupCartByStore(cartLines);
+  const cartCount = cartLines.reduce((total, line) => total + line.quantity, 0);
+  const cartTotal = getCartDisplayTotal(cartLines);
   useEffect(() => {
     const el = drawer.current;
     if (panel !== undefined) {
@@ -316,6 +339,7 @@ export default function Storefront() {
             <button aria-label="Panier" onClick={() => open("bag")}>
               <ShoppingBag />
               <span>Panier</span>
+              {!!cartCount && <b>{cartCount}</b>}
             </button>
           </div>
         </div>
@@ -533,15 +557,34 @@ export default function Storefront() {
               </div>
             ))}
           {panel === "bag" && (
-            <div className="empty">
-              <ShoppingBag />
-              <h3>Votre panier est vide</h3>
-              <p>
-                Les achats seront disponibles au lancement du pilote. Pour le
-                moment, explorez la collection.
-              </p>
-              {explore}
-            </div>
+            cartGroups.length ? (
+              <section className="cartPanel" aria-label="Contenu du panier">
+                <p className="cartIntro">Votre sélection est enregistrée uniquement sur cet appareil. Les prix et stocks seront revérifiés avant toute commande.</p>
+                {cartGroups.map((group) => (
+                  <section className="cartStoreGroup" key={group.storeId}>
+                    <h3><Store size={17} aria-hidden="true" /> {group.storeName}</h3>
+                    {group.lines.map((line) => (
+                      <article className="cartLine" key={line.productId + ":" + line.variantId}>
+                        <div className="cartLineInfo"><strong>{line.productTitle}</strong><span>{line.variantLabel}</span><b>{formatXof(line.unitPriceXof)}</b></div>
+                        <label className="cartQuantity">Quantité
+                          <select value={line.quantity} aria-label={`Quantité de ${line.productTitle}`} onChange={(event) => persistCart(setCartLineQuantity(cartLines, line.productId, line.variantId, Number(event.target.value)))}>
+                            {Array.from({ length: 10 }, (_, index) => index + 1).map((quantity) => <option key={quantity} value={quantity}>{quantity}</option>)}
+                          </select>
+                        </label>
+                        <button className="cartRemove" type="button" onClick={() => persistCart(removeCartLine(cartLines, line.productId, line.variantId))}>Supprimer</button>
+                        <span className="cartLineTotal">{formatXof(line.unitPriceXof * line.quantity)}</span>
+                      </article>
+                    ))}
+                    <p className="cartSubtotal">Sous-total indicatif · {formatXof(group.subtotalXof)}</p>
+                  </section>
+                ))}
+                <div className="cartGrandTotal"><span>Total indicatif</span><strong>{formatXof(cartTotal)}</strong></div>
+                <p className="cartDisclaimer">Aucune commande n’est créée et aucun paiement n’est possible pour le moment.</p>
+                <button className="cartClear" type="button" onClick={() => persistCart([])}>Vider le panier</button>
+              </section>
+            ) : (
+              <div className="empty"><ShoppingBag /><h3>Votre panier est vide</h3><p>Ajoutez une variante depuis une fiche produit. Votre sélection restera sur cet appareil.</p>{explore}</div>
+            )
           )}
           {(panel === "client" || panel === "vendeur") && (
             <Registration key={panel} role={panel} region={region} />
