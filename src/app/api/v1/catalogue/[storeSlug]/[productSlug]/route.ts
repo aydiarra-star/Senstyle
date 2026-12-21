@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import {
   catalogCategories,
@@ -37,7 +37,6 @@ export async function GET(_request: Request, { params }: RouteContext) {
         slug: products.slug,
         description: products.description,
         createdAt: products.createdAt,
-        storeId: stores.id,
         storeName: stores.name,
         storeSlug: stores.slug,
         categoryName: catalogCategories.name,
