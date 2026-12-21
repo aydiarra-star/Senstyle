@@ -13,7 +13,7 @@ test("catalog migration is registered after the pilot migration", () => {
 
 test("catalog migration creates stores, taxonomy, products, media and variants", () => {
   for (const table of ["stores", "catalog_categories", "products", "product_media", "product_variants"]) {
-    assert.match(migration, new RegExp(`CREATE TABLE "\${table}"`));
+    assert.match(migration, new RegExp(`CREATE TABLE "${table}"`));
     assert.ok(snapshot.tables[`public.${table}`], `missing snapshot table ${table}`);
   }
 });
