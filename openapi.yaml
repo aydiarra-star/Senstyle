@@ -1,88 +1,8 @@
 openapi: 3.1.0
 info:
   title: SENSTYLE — Préouverture
-  version: 1.0.0
+  version: 1.1.0
 paths:
-  /api/v1/categories:
-    get:
-      summary: Liste des catégories actives du catalogue public
-      responses:
-        '200':
-          description: Catégories actives triées selon leur ordre éditorial
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [ok, items]
-                properties:
-                  ok: {type: boolean, const: true}
-                  items:
-                    type: array
-                    items:
-                      type: object
-                      required: [id, name, slug, sortOrder]
-                      properties:
-                        id: {type: string}
-                        name: {type: string}
-                        slug: {type: string}
-                        parentId: {type: [string, 'null']}
-                        sortOrder: {type: integer}
-        '503': {description: Catalogue indisponible}
-  /api/v1/catalogue:
-    get:
-      summary: Recherche et pagination des produits publics en stock
-      parameters:
-        - {name: q, in: query, schema: {type: string, maxLength: 80}}
-        - {name: category, in: query, schema: {type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,63}  /api/health:
-    get:
-      responses:
-        '200': {description: PostgreSQL disponible}
-        '500': {description: PostgreSQL indisponible}
-  /api/v1/pilote:
-    post:
-      summary: Préinscription au pilote, sans création de compte ni permission
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [role, region, email, consent]
-              properties:
-                role: {type: string, enum: [client, vendeur]}
-                email: {type: string, format: email, maxLength: 254}
-                shop: {type: string, minLength: 2, maxLength: 100}
-                region: {type: string, enum: [Dakar, Diourbel, Fatick, Kaffrine, Kaolack, Kédougou, Kolda, Louga, Matam, Saint-Louis, Sédhiou, Tambacounda, Thiès, Ziguinchor]}
-                consent: {type: boolean, const: true}
-              if: {properties: {role: {const: vendeur}}}
-              then: {required: [shop]}
-      responses:
-        '202': {description: Demande enregistrée ou déjà reçue}
-        '400': {description: JSON incorrect}
-        '403': {description: Requête intersite refusée}
-        '413': {description: Limite de 2048 octets dépassée}
-        '415': {description: Format non pris en charge}
-        '422': {description: Données invalides}
-        '429': {description: Plafond de requêtes atteint}
-        '503': {description: Service indisponible}
-}}
-        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 10000, default: 1}}
-        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 24}}
-      responses:
-        '200': {description: Produits publiés des boutiques actives avec variantes en stock}
-        '400': {description: Paramètres invalides}
-        '503': {description: Catalogue indisponible}
-  /api/v1/catalogue/{storeSlug}/{productSlug}:
-    get:
-      summary: Détail public d'un produit publié
-      parameters:
-        - {name: storeSlug, in: path, required: true, schema: {type: string}}
-        - {name: productSlug, in: path, required: true, schema: {type: string}}
-      responses:
-        '200': {description: Produit, variantes en stock et médias HTTPS}
-        '400': {description: Slug invalide}
-        '404': {description: Produit non visible ou introuvable}
-        '503': {description: Catalogue indisponible}
   /api/health:
     get:
       responses:
@@ -115,3 +35,51 @@ paths:
         '422': {description: Données invalides}
         '429': {description: Plafond de requêtes atteint}
         '503': {description: Service indisponible}
+  /api/v1/categories:
+    get:
+      summary: Liste des catégories actives du catalogue public
+      responses:
+        '200':
+          description: Catégories actives triées selon leur ordre éditorial
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, items]
+                properties:
+                  ok: {type: boolean, const: true}
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, slug, sortOrder]
+                      properties:
+                        id: {type: string}
+                        name: {type: string}
+                        slug: {type: string}
+                        parentId: {type: [string, 'null']}
+                        sortOrder: {type: integer}
+        '503': {description: Catalogue indisponible}
+  /api/v1/catalogue:
+    get:
+      summary: Recherche et pagination des produits publics en stock
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 80}}
+        - {name: category, in: query, schema: {type: string, maxLength: 64}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 10000, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 24}}
+      responses:
+        '200': {description: Produits publiés des boutiques actives avec variantes en stock}
+        '400': {description: Paramètres invalides}
+        '503': {description: Catalogue indisponible}
+  /api/v1/catalogue/{storeSlug}/{productSlug}:
+    get:
+      summary: Détail public d'un produit publié
+      parameters:
+        - {name: storeSlug, in: path, required: true, schema: {type: string}}
+        - {name: productSlug, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Produit, variantes en stock et médias HTTPS}
+        '400': {description: Slug invalide}
+        '404': {description: Produit non visible ou introuvable}
+        '503': {description: Catalogue indisponible}
