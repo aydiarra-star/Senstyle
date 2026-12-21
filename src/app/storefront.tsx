@@ -39,7 +39,7 @@ const titles = {
   privacy: "Confidentialité",
 };
 type Panel = keyof typeof titles | number;
-const image = (i: number) => `/univers-${i}.jpg`;
+const image = (i: number) => `/univers-${i}.svg`;
 function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Senstyle, accueil">
@@ -329,7 +329,7 @@ export default function Storefront() {
           <Image
             key={slide}
             className="banner"
-            src={`/${current.img}.jpg`}
+            src={`/${current.img}.svg`}
             alt=""
             fill
             priority
