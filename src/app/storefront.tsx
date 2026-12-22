@@ -219,7 +219,7 @@ export default function Storefront() {
       localStorage.setItem("sen-fav", JSON.stringify(next));
     } catch {}
   }
-  function rows(ids: number[]) {
+  function rows(ids: readonly number[]) {
     return (
       <div className="rows">
         {ids.map((i) => (
