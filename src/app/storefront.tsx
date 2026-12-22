@@ -29,6 +29,7 @@ import { getSearchSuggestions, normalizeSearchHistory } from "@/modules/search";
 import { formatXof } from "@/modules/catalogue-view";
 import { getCartDisplayTotal, groupCartByStore, setCartLineQuantity, removeCartLine, validateCartLine, type CartLine } from "@/modules/cart";
 import LiveCatalogue from "@/app/catalogue-preview";
+import { navigationCategoryIds, menuCategoryIds } from "@/modules/storefront-navigation";
 
 const titles = {
   menu: "Toutes les catégories",
@@ -349,7 +350,7 @@ export default function Storefront() {
               <Menu size={19} />
               Toutes les catégories
             </button>
-            {[0, 1, 2, 3, 5, 4].map((i) => (
+            {navigationCategoryIds.map((i) => (
               <button key={i} onClick={() => open(i)}>
                 {categories[i].name}
               </button>
@@ -483,7 +484,7 @@ export default function Storefront() {
               <X />
             </button>
           </div>
-          {panel === "menu" && rows([0, 1, 2, 3, 4, 5])}
+          {panel === "menu" && rows(menuCategoryIds)}
           {panel === "collection" && (
             <>
               <p>
