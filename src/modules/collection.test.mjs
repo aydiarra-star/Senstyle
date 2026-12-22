@@ -52,3 +52,16 @@ test("reconnaît les univers tenues traditionnelles et beauté", () => {
   assert.deepEqual(search("maquillage"), [7]);
   assert.deepEqual(search("parfum"), [7]);
 });
+
+
+test("la navigation et le menu couvrent les huit univers", async () => {
+  const navigationSource = await readFile(new URL("./storefront-navigation.ts", import.meta.url), "utf8");
+  const navigationModule = ts.transpileModule(navigationSource, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const { navigationCategoryIds, menuCategoryIds } = await import(
+    `data:text/javascript;base64,${Buffer.from(navigationModule).toString("base64")}`
+  );
+  assert.deepEqual([...navigationCategoryIds].sort(), allCategories);
+  assert.deepEqual([...menuCategoryIds].sort(), allCategories);
+});
