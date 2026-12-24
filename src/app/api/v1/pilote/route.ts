@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { registrations } from "@/db/schema";
 import { parseRegistration } from "@/modules/pilot";
+import { auth } from "@/lib/auth/server";
 
 let start = 0,
   count = 0;
@@ -38,8 +39,15 @@ export async function POST(request: Request) {
     return fail(400);
   }
   if (!data) return fail(422);
+  let values = data;
+  if (data.role === "vendeur") {
+    const { data: session } = await auth.getSession();
+    if (!session?.user) return fail(401);
+    if (session.user.email.trim().toLowerCase() !== data.email) return fail(403);
+    values = { ...data, ownerSubject: session.user.id };
+  }
   try {
-    await db.insert(registrations).values(data).onConflictDoNothing();
+    await db.insert(registrations).values(values).onConflictDoNothing();
     return Response.json({ ok: true }, { status: 202 });
   } catch {
     return fail(503);
