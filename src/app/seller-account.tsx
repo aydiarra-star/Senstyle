@@ -79,7 +79,8 @@ export default function SellerAccount({ region }: { region: string }) {
     try {
       throwIfAuthError(await authClient.signIn.email({ email: email.trim().toLowerCase(), password }), "E-mail ou mot de passe incorrect.");
       const { data } = await authClient.getSession();
-      if (data?.user) { setUser(data.user as SellerUser); setMode("application"); setStatus(""); }\n      else setStatus("Connexion non confirmée. Vérifiez votre adresse e-mail et réessayez.");
+      if (data?.user) { setUser(data.user as SellerUser); setMode("application"); setStatus(""); }
+      else setStatus("Connexion non confirmée. Vérifiez votre adresse e-mail et réessayez.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "E-mail ou mot de passe incorrect.");
     } finally { setPending(false); }
