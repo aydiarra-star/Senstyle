@@ -93,7 +93,7 @@ export default function SellerAccount({ region }: { region: string }) {
       throwIfAuthError(await authClient.requestPasswordReset({
         email: email.trim().toLowerCase(),
         redirectTo: window.location.origin + "/auth/reset-password",
-      });
+      }), "Impossible d’envoyer l’e-mail de récupération.");
       setStatus("Si un compte correspond à cette adresse, un e-mail de récupération vient d’être envoyé.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Impossible d’envoyer l’e-mail. Réessayez.");
