@@ -18,7 +18,8 @@ export default function ResetPasswordForm() {
     if (password !== confirm) { setStatus("Les deux mots de passe ne correspondent pas."); return; }
     setPending(true);
     try {
-      const result = await authClient.resetPassword({ newPassword: password, token });\n      if (result.error) throw new Error(result.error.message || "Le lien de récupération est invalide ou expiré.");
+      const result = await authClient.resetPassword({ newPassword: password, token });
+      if (result.error) throw new Error(result.error.message || "Le lien de récupération est invalide ou expiré.");
       setStatus("Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Le lien a expiré. Demandez-en un nouveau.");
