@@ -1325,3 +1325,17 @@ button:disabled {
 .cartGrandTotal strong { font-size:18px; }
 .cartClear { justify-self:start; color:#9a4f3b; text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:420px) { .cartLine { grid-template-columns:1fr; } .cartQuantity { justify-content:space-between; } .cartLineTotal { justify-self:start; } }
+
+
+.sellerAuth > h3 { margin-bottom: 8px; }
+.sellerAuth .authNote { color: #70695f; font-size: 13px; line-height: 1.6; margin: 14px 0; }
+.sellerAuth .authTextButton, .sellerAuth .authSwitch button { color: var(--terra); text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; min-height: 42px; }
+.sellerAuth .authSwitch { display: flex; flex-wrap: wrap; gap: 18px; border-top: 1px solid var(--line); margin-top: 22px; padding-top: 12px; }
+.sellerAuth .register .primary { margin-top: 22px; }
+.authPage { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #f7f3ed; }
+.authCard { width: min(100%, 480px); padding: clamp(24px, 5vw, 42px); background: white; border: 1px solid var(--line); border-radius: 18px; }
+.authCard .brand { display: inline-block; margin-bottom: 28px; }
+.authCard h1 { font-size: clamp(30px, 7vw, 42px); margin: 0 0 12px; }
+.authCard > p { color: #635f59; line-height: 1.6; margin-bottom: 18px; }
+.authCard .register .primary { width: 100%; margin-top: 24px; }
+.authCard > a:last-child { display: inline-block; margin-top: 20px; color: var(--terra); }
