@@ -15,6 +15,13 @@
       "when": 1797868800000,
       "tag": "0001_marketplace_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798128000000,
+      "tag": "0002_seller_registration_owner",
+      "breakpoints": true
     }
   ]
 }
