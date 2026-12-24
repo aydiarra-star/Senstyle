@@ -29,6 +29,7 @@ import { getSearchSuggestions, normalizeSearchHistory } from "@/modules/search";
 import { formatXof } from "@/modules/catalogue-view";
 import { getCartDisplayTotal, groupCartByStore, setCartLineQuantity, removeCartLine, validateCartLine, type CartLine } from "@/modules/cart";
 import LiveCatalogue from "@/app/catalogue-preview";
+import SellerAccount from "@/app/seller-account";
 import { navigationCategoryIds, menuCategoryIds } from "@/modules/storefront-navigation";
 
 const titles = {
@@ -52,7 +53,7 @@ function Brand() {
     </Link>
   );
 }
-function Registration({
+function WaitlistRegistration({
   role,
   region,
 }: {
@@ -150,6 +151,11 @@ function Registration({
     </form>
   );
 }
+function Registration({ role, region }: { role: "client" | "vendeur"; region: string }) {
+  if (role === "vendeur") return <SellerAccount region={region} />;
+  return <WaitlistRegistration role="client" region={region} />;
+}
+
 export default function Storefront() {
   const [slide, setSlide] = useState(0),
     [query, setQuery] = useState(""),
