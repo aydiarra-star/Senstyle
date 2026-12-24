@@ -448,7 +448,7 @@ export default function Storefront() {
           <div>
             <div className="eyebrow">Créateurs & boutiques du Sénégal</div>
             <h2>Les talents d’ici</h2>
-            <p>Vous êtes boutique, styliste ou créateur ? Candidatez pour rejoindre les premières boutiques du pilote à Dakar.</p>
+            <p>Vous êtes boutique, styliste ou créateur ? Créez votre compte vendeur, vérifiez votre e-mail, puis déposez votre candidature pour le pilote à Dakar.</p>
           </div>
           <button className="primary" onClick={() => open("vendeur")}>
             Devenir vendeur <ArrowRight />
@@ -633,7 +633,7 @@ export default function Storefront() {
                 ],
                 [
                   "Comment proposer ma boutique ?",
-                  "Utilisez « Devenir vendeur » pour déposer votre candidature. Cette démarche est gratuite et ne garantit pas la validation de votre boutique.",
+                  "Créez d’abord un compte vendeur et vérifiez votre adresse e-mail. Une fois connecté, vous pourrez déposer votre candidature. Chaque boutique est examinée avant validation et publication.",
                 ],
                 [
                   "Comment retrouver mes favoris ?",
