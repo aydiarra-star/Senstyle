@@ -47,7 +47,14 @@ export async function POST(request: Request) {
     values = { ...data, ownerSubject: session.user.id };
   }
   try {
-    await db.insert(registrations).values(values).onConflictDoNothing();
+    const inserted = await db
+      .insert(registrations)
+      .values(values)
+      .onConflictDoNothing()
+      .returning({ id: registrations.id });
+    // Report duplicate seller applications explicitly instead of returning a
+    // false success when the unique email/role or owner-subject constraint wins.
+    if (data.role === "vendeur" && inserted.length === 0) return fail(409);
     return Response.json({ ok: true }, { status: 202 });
   } catch {
     return fail(503);
