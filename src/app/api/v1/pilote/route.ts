@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     return fail(400);
   }
   if (!data) return fail(422);
-  let values = data;
+  let values: typeof registrations.$inferInsert = data;
   if (data.role === "vendeur") {
     const { data: session } = await auth.getSession();
     if (!session?.user) return fail(401);
