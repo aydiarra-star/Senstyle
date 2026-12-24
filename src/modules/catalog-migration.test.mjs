@@ -3,11 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const migration = await readFile(new URL("../../drizzle/0001_marketplace_catalog.sql", import.meta.url), "utf8");
+const sellerMigration = await readFile(new URL("../../drizzle/0002_seller_registration_owner.sql", import.meta.url), "utf8");
 const journal = JSON.parse(await readFile(new URL("../../drizzle/meta/_journal.json", import.meta.url), "utf8"));
 const snapshot = JSON.parse(await readFile(new URL("../../drizzle/meta/0001_snapshot.json", import.meta.url), "utf8"));
 
 test("catalog migration is registered after the pilot migration", () => {
-  assert.deepEqual(journal.entries.map((entry) => entry.tag), ["0000_pilote", "0001_marketplace_catalog"]);
+  assert.deepEqual(journal.entries.map((entry) => entry.tag), ["0000_pilote", "0001_marketplace_catalog", "0002_seller_registration_owner"]);
+  assert.match(sellerMigration, /ADD COLUMN "owner_subject" varchar\(255\)/);
+  assert.match(sellerMigration, /CREATE UNIQUE INDEX "pilot_registrations_owner_subject_unique"/);
   assert.equal(snapshot.prevId, "8a3849bc-dfad-4834-a79f-7ec373a7b9d4");
 });
 
