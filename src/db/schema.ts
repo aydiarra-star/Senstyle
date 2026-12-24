@@ -26,11 +26,12 @@ export const registrations = pgTable(
     email: varchar({ length: 254 }).notNull(),
     role: audience().notNull(),
     shop: varchar({ length: 100 }),
+    ownerSubject: varchar("owner_subject", { length: 255 }),
     region: varchar({ length: 32 }).notNull(),
     consentAt: timestamp("consent_at", { withTimezone: true }).defaultNow().notNull(),
     notice: varchar({ length: 32 }).notNull().default("pilote-v1"),
   },
-  (t) => [unique().on(t.email, t.role)],
+  (t) => [unique().on(t.email, t.role), uniqueIndex("pilot_registrations_owner_subject_unique").on(t.ownerSubject)],
 );
 
 /** Seller identity is an auth-provider subject, never a client-supplied owner ID. */
