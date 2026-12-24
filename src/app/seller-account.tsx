@@ -7,6 +7,11 @@ import { regions } from "@/modules/pilot";
 type SellerUser = { id: string; email: string; name?: string | null };
 type Mode = "create" | "login" | "verify" | "forgot" | "application";
 
+function throwIfAuthError<T extends { error?: { message?: string } | null }>(result: T, fallback: string): T {
+  if (result.error) throw new Error(result.error.message || fallback);
+  return result;
+}
+
 export default function SellerAccount({ region }: { region: string }) {
   const [mode, setMode] = useState<Mode>("create");
   const [user, setUser] = useState<SellerUser | null>(null);
@@ -41,7 +46,7 @@ export default function SellerAccount({ region }: { region: string }) {
     if (password !== confirm) { setStatus("Les deux mots de passe ne correspondent pas."); return; }
     setPending(true);
     try {
-      await authClient.signUp.email({ email: email.trim().toLowerCase(), name: name.trim(), password });
+      throwIfAuthError(await authClient.signUp.email({ email: email.trim().toLowerCase(), name: name.trim(), password }), "Impossible de créer le compte.");
       setMode("verify");
       setStatus("Un code de vérification vient d’être envoyé à votre adresse e-mail.");
     } catch (error) {
@@ -53,7 +58,7 @@ export default function SellerAccount({ region }: { region: string }) {
     event.preventDefault();
     setPending(true);
     try {
-      await authClient.emailOtp.verifyEmail({ email: email.trim().toLowerCase(), otp: otp.trim() });
+      throwIfAuthError(await authClient.emailOtp.verifyEmail({ email: email.trim().toLowerCase(), otp: otp.trim() }), "Code incorrect ou expiré.");
       const { data } = await authClient.getSession();
       if (data?.user) {
         setUser(data.user as SellerUser);
@@ -72,9 +77,9 @@ export default function SellerAccount({ region }: { region: string }) {
     event.preventDefault();
     setPending(true);
     try {
-      await authClient.signIn.email({ email: email.trim().toLowerCase(), password });
+      throwIfAuthError(await authClient.signIn.email({ email: email.trim().toLowerCase(), password }), "E-mail ou mot de passe incorrect.");
       const { data } = await authClient.getSession();
-      if (data?.user) { setUser(data.user as SellerUser); setMode("application"); setStatus(""); }
+      if (data?.user) { setUser(data.user as SellerUser); setMode("application"); setStatus(""); }\n      else setStatus("Connexion non confirmée. Vérifiez votre adresse e-mail et réessayez.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "E-mail ou mot de passe incorrect.");
     } finally { setPending(false); }
@@ -84,7 +89,7 @@ export default function SellerAccount({ region }: { region: string }) {
     event.preventDefault();
     setPending(true);
     try {
-      await authClient.requestPasswordReset({
+      throwIfAuthError(await authClient.requestPasswordReset({
         email: email.trim().toLowerCase(),
         redirectTo: window.location.origin + "/auth/reset-password",
       });
@@ -115,7 +120,7 @@ export default function SellerAccount({ region }: { region: string }) {
   }
 
   async function signOut() {
-    await authClient.signOut();
+    throwIfAuthError(await authClient.signOut(), "La déconnexion n’a pas abouti.");
     setUser(null);
     setPassword("");
     setMode("login");
@@ -156,7 +161,7 @@ export default function SellerAccount({ region }: { region: string }) {
         <label>Adresse e-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label>
         <label>Code reçu par e-mail<input inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} value={otp} onChange={e=>setOtp(e.target.value)} /></label>
         <button className="primary" disabled={pending}>{pending ? "Vérification…" : "Vérifier mon adresse"}</button>
-        <button type="button" className="authTextButton" onClick={async()=>{setPending(true);try{await authClient.emailOtp.sendVerificationOtp({email:email.trim().toLowerCase(),type:"email-verification"});setStatus("Un nouveau code a été envoyé.");}catch(e){setStatus(e instanceof Error?e.message:"Envoi impossible.");}finally{setPending(false);}}}>Renvoyer le code</button>
+        <button type="button" className="authTextButton" onClick={async()=>{setPending(true);try{throwIfAuthError(await authClient.emailOtp.sendVerificationOtp({email:email.trim().toLowerCase(),type:"email-verification"}), "Envoi du code impossible.");setStatus("Un nouveau code a été envoyé.");}catch(e){setStatus(e instanceof Error?e.message:"Envoi impossible.");}finally{setPending(false);}}}>Renvoyer le code</button>
       </form>}
       {mode === "login" && <form className="register" onSubmit={signIn}>
         <label>Adresse e-mail<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label>
