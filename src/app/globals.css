@@ -1369,3 +1369,16 @@ button:disabled {
   .sellerProductFields { grid-template-columns:1fr; gap:0; }
   .sellerProductList article { align-items:flex-start; flex-direction:column; gap:8px; }
 }
+
+
+/* Private product reporting controls. */
+.productReport { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.productReportToggle { display:inline-flex; align-items:center; gap:8px; min-height:42px; color:#8d4932; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
+.productReportForm { display:grid; gap:13px; margin-top:12px; padding:16px; border:1px solid #e8e1d8; border-radius:12px; background:#faf8f5; }
+.productReportForm label { display:grid; gap:7px; color:#514c45; font-size:13px; font-weight:600; }
+.productReportForm select,.productReportForm textarea { width:100%; min-height:44px; padding:10px 12px; border:1px solid #d8d1c8; border-radius:8px; background:white; color:var(--ink); font:inherit; font-weight:400; }
+.productReportForm textarea { resize:vertical; }
+.productReportSubmit { justify-content:center; min-height:44px; padding:0 16px; border-radius:7px; background:#191815; color:white; font-size:13px; }
+.productReportSubmit:disabled { opacity:.55; cursor:wait; }
+.productReportStatus { margin:10px 0 0; color:#5f5146; font-size:13px; line-height:1.55; }
+.productReportNote { margin-top:8px; color:#777067; font-size:11px; line-height:1.5; }
