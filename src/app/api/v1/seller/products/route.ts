@@ -177,7 +177,7 @@ export async function POST(request: Request) {
         slug: productSlug,
         description: input.description,
         status: productStatus,
-        publishedAt: productStatus === "published" ? new Date() : null,
+        publishedAt: null,
       }).returning({ id: products.id, title: products.title, status: products.status });
       await tx.insert(productMedia).values({
         productId: product.id,
