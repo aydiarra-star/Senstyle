@@ -116,3 +116,9 @@ Ce complément remplace toute interprétation antérieure de l'état du HEAD et 
 - La PR reste en brouillon et non fusionnée. Aucun déploiement Production, aucune migration Production et aucune modification du logo d'en-tête n'ont été effectués.
 
 **Décision :** CI code vert, mais validation de livraison incomplète. Ne pas fusionner tant qu'un Preview correspondant au HEAD n'est pas disponible et que les parcours authentifiés et tests mobiles requis n'ont pas été validés.
+
+## Résultat CI confirmé — 25 décembre 2026
+
+- Exécution GitHub Actions #315 (`51830982580`) sur le commit `913e9d1a1ee1677e43ee61c9c65cd217413caaf7` : terminée avec succès.
+- Installation, `npm test`, lint, TypeScript, build Next.js et `drizzle-kit check` : toutes les étapes sont réussies.
+- Les contrôles Vercel restent en échec à cause de la limite quotidienne du plan Hobby ; aucun déploiement Preview ne correspond à ce SHA. Les tests fonctionnels authentifiés et les essais manuels mobiles restent donc non validés.
