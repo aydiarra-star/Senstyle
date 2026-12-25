@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { productReports, products, stores } from "@/db/schema";
 import { getSenstyleAdmin } from "@/lib/auth/admin";
+import { readJsonBody } from "@/modules/read-json-body";
 
 export const dynamic = "force-dynamic";
 
@@ -11,13 +12,12 @@ export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) return fail(403, "invalid_origin");
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return fail(415, "json_required");
-  const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 2048) return fail(413, "body_too_large");
   const admin = await getSenstyleAdmin();
   if (!admin) return fail(403, "admin_required");
 
-  let input: unknown;
-  try { input = await request.json(); } catch { return fail(400, "invalid_body"); }
+  const parsedBody = await readJsonBody(request, 2048);
+  if (!parsedBody.ok) return fail(parsedBody.error === "body_too_large" ? 413 : 400, parsedBody.error);
+  const input = parsedBody.value;
   if (!input || typeof input !== "object" || Array.isArray(input)) return fail(422, "invalid_decision");
   const body = input as Record<string, unknown>;
   const targetId = typeof body.targetId === "string" ? body.targetId : "";
