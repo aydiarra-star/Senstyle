@@ -24,38 +24,58 @@ export async function POST(request: Request) {
   const targetType = body.targetType;
   const decision = body.decision;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId)) return fail(422, "invalid_target");
+
   if (targetType === "store" && (decision === "approve" || decision === "reject")) {
-    const [store] = await db.select({ id: stores.id }).from(stores).where(and(eq(stores.id, targetId), eq(stores.status, "pending_review"))).limit(1);
-    if (!store) return fail(404, "pending_store_not_found");
-    await db.update(stores).set({ status: decision === "approve" ? "active" : "suspended", updatedAt: new Date() }).where(eq(stores.id, targetId));
+    const [updated] = await db.update(stores).set({
+      status: decision === "approve" ? "active" : "suspended",
+      updatedAt: new Date(),
+    }).where(and(eq(stores.id, targetId), eq(stores.status, "pending_review"))).returning({ id: stores.id });
+    if (!updated) return fail(409, "store_already_reviewed");
     return Response.json({ ok: true, message: decision === "approve" ? "Boutique approuvée. Les produits en examen restent à valider séparément." : "Boutique suspendue." }, { headers: { "Cache-Control": "no-store" } });
   }
+
   if (targetType === "product" && (decision === "publish" || decision === "reject")) {
     const [product] = await db.select({ id: products.id, storeStatus: stores.status }).from(products)
       .innerJoin(stores, eq(products.storeId, stores.id))
       .where(and(eq(products.id, targetId), eq(products.status, "pending_review"))).limit(1);
     if (!product) return fail(404, "pending_product_not_found");
     if (decision === "publish" && product.storeStatus !== "active") return fail(409, "store_must_be_approved_first");
-    await db.update(products).set({
+    const [updated] = await db.update(products).set({
       status: decision === "publish" ? "published" : "archived",
       publishedAt: decision === "publish" ? new Date() : null,
       updatedAt: new Date(),
-    }).where(eq(products.id, targetId));
+    }).where(and(eq(products.id, targetId), eq(products.status, "pending_review"))).returning({ id: products.id });
+    if (!updated) return fail(409, "product_already_reviewed");
     return Response.json({ ok: true, message: decision === "publish" ? "Produit publié." : "Produit refusé et archivé." }, { headers: { "Cache-Control": "no-store" } });
   }
+
   if (targetType === "report" && (decision === "actioned" || decision === "dismissed")) {
     const [report] = await db.select({ id: productReports.id, productId: productReports.productId }).from(productReports).where(and(
       eq(productReports.id, targetId),
       inArray(productReports.status, ["open", "reviewing"]),
     )).limit(1);
     if (!report) return fail(404, "open_report_not_found");
-    await db.transaction(async (tx) => {
+    const applied = await db.transaction(async (tx) => {
+      const [updatedReport] = await tx.update(productReports).set({
+        status: decision,
+        reviewedAt: new Date(),
+      }).where(and(
+        eq(productReports.id, targetId),
+        inArray(productReports.status, ["open", "reviewing"]),
+      )).returning({ id: productReports.id });
+      if (!updatedReport) return false;
       if (decision === "actioned") {
-        await tx.update(products).set({ status: "archived", publishedAt: null, updatedAt: new Date() }).where(eq(products.id, report.productId));
+        await tx.update(products).set({
+          status: "archived",
+          publishedAt: null,
+          updatedAt: new Date(),
+        }).where(eq(products.id, report.productId));
       }
-      await tx.update(productReports).set({ status: decision, reviewedAt: new Date() }).where(eq(productReports.id, targetId));
+      return true;
     });
+    if (!applied) return fail(409, "report_already_reviewed");
     return Response.json({ ok: true, message: decision === "actioned" ? "Produit retiré du catalogue et signalement traité." : "Signalement classé sans suite." }, { headers: { "Cache-Control": "no-store" } });
   }
+
   return fail(422, "unsupported_decision");
 }
