@@ -2,7 +2,7 @@ name: Collection search tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "arena/lot-02-marketplace-foundations"]
   push:
     branches: [main, "arena/**", "feature/senstyle-launch-improvements"]
 
