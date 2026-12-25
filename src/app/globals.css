@@ -1426,3 +1426,54 @@ button:disabled {
   color: #fff;
   background: rgba(25, 25, 25, 0.78);
 }
+
+
+/* Mobile launch hardening: iOS input zoom prevention and comfortable touch targets. */
+@media (max-width: 720px) {
+  .search input,
+  .catalogueSearch input,
+  .register input,
+  .register select,
+  .register textarea,
+  .productReportForm select,
+  .productReportForm textarea,
+  .cartQuantity select {
+    font-size: 16px;
+  }
+
+  .bar button,
+  .actions button,
+  .mobile,
+  nav button,
+  .heading button,
+  .dots button,
+  .arrows button,
+  .catalogueSearch button,
+  .catalogueFilters button,
+  .productVariantList button,
+  .productReportToggle,
+  .cartQuantity select,
+  .cartRemove,
+  .sellerRefresh {
+    min-height: 44px;
+  }
+
+  .actions button,
+  .mobile,
+  .dots button,
+  .arrows button,
+  .sellerRefresh {
+    min-width: 44px;
+  }
+
+  .arrows button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .catalogueCard,
+  .catalogueCardBody,
+  .catalogueProductLink {
+    min-width: 0;
+  }
+}
