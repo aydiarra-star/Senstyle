@@ -171,7 +171,14 @@ test("admin moderation route executes against real PostgreSQL transactions", { s
       try {
         await assert.rejects(
           () => post({ targetType: "product", targetId: productId, decision: "publish" }),
-          /simulated_audit_insert_failure/,
+          (error) => {
+            let current = error;
+            while (current) {
+              if (String(current.message).includes("simulated_audit_insert_failure")) return true;
+              current = current.cause;
+            }
+            return false;
+          },
         );
       } finally {
         await pool.query("DROP TRIGGER reject_route_audit_insert ON moderation_audit_log");
