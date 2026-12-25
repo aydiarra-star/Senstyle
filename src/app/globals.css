@@ -1477,3 +1477,21 @@ button:disabled {
     min-width: 0;
   }
 }
+
+/* Seller-managed delivery: clarify responsibility without inventing fees or ETAs. */
+.cartDeliveryNotice,
+.productDeliveryNotice {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #faf8f4;
+  color: #49443e;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.cartStoreDelivery {
+  margin: 8px 0 12px;
+  color: #625c55;
+  font-size: 13px;
+  line-height: 1.5;
+}
