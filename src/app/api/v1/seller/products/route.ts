@@ -87,14 +87,28 @@ async function currentSeller() {
       slug,
       region: registration.region,
       status: "pending_review",
-    }).returning({
+    }).onConflictDoNothing({ target: stores.ownerSubject }).returning({
       id: stores.id,
       name: stores.name,
       slug: stores.slug,
       status: stores.status,
       region: stores.region,
     });
-    store = created;
+    // Another request may have created the store after our initial lookup.
+    // The unique owner index makes this race safe; load the winner on conflict.
+    if (created) {
+      store = created;
+    } else {
+      const [existing] = await db.select({
+        id: stores.id,
+        name: stores.name,
+        slug: stores.slug,
+        status: stores.status,
+        region: stores.region,
+      }).from(stores).where(eq(stores.ownerSubject, subject)).limit(1);
+      if (!existing) throw new Error("store_creation_conflict");
+      store = existing;
+    }
   }
   return store;
 }
