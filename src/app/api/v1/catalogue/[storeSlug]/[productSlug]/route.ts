@@ -75,17 +75,31 @@ export async function GET(request: Request, { params }: RouteContext) {
       );
     }
 
-    const [delivery] = await db.select({
-      deliveryModes: storeDeliveryProfiles.deliveryModes,
-      deliveryZones: storeDeliveryProfiles.deliveryZones,
-      feeType: storeDeliveryProfiles.feeType,
-      feeAmountXof: storeDeliveryProfiles.feeAmountXof,
-      estimatedDelay: storeDeliveryProfiles.estimatedDelay,
-      instructions: storeDeliveryProfiles.instructions,
-    }).from(storeDeliveryProfiles).where(and(
-      eq(storeDeliveryProfiles.storeId, product.storeId),
-      eq(storeDeliveryProfiles.isPublic, true),
-    )).limit(1);
+    let delivery: {
+      deliveryModes: string[];
+      deliveryZones: string[];
+      feeType: string;
+      feeAmountXof: number | null;
+      estimatedDelay: string | null;
+      instructions: string | null;
+    } | null = null;
+    try {
+      const [profile] = await db.select({
+        deliveryModes: storeDeliveryProfiles.deliveryModes,
+        deliveryZones: storeDeliveryProfiles.deliveryZones,
+        feeType: storeDeliveryProfiles.feeType,
+        feeAmountXof: storeDeliveryProfiles.feeAmountXof,
+        estimatedDelay: storeDeliveryProfiles.estimatedDelay,
+        instructions: storeDeliveryProfiles.instructions,
+      }).from(storeDeliveryProfiles).where(and(
+        eq(storeDeliveryProfiles.storeId, product.storeId),
+        eq(storeDeliveryProfiles.isPublic, true),
+      )).limit(1);
+      delivery = profile ?? null;
+    } catch (error) {
+      if (!(error && typeof error === "object" && "code" in error && error.code === "42P01")) throw error;
+      // The profile table is added by migration 0006; keep existing catalogue pages readable until it is applied.
+    }
 
     const [variants, media] = await Promise.all([
       db.select({
