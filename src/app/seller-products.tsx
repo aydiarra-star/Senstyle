@@ -108,7 +108,9 @@ export default function SellerProducts() {
             : "Le produit n’a pas pu être enregistré. Vérifiez votre candidature et réessayez.");
         return;
       }
-      const successMessage = result.message ?? "Produit transmis pour examen.";
+      const successMessage = result.message ?? (dashboard.store.status === "active"
+        ? "Produit publié."
+        : "Produit transmis avec votre boutique pour examen.");
       setTitle(""); setDescription(""); setSku(""); setPrice(""); setStock("1");
       setImageFile(null); setImageAlt(""); setFileInputKey(value => value + 1);
       await refresh();
@@ -132,7 +134,11 @@ export default function SellerProducts() {
       {dashboard && <div className="sellerReviewNotice">
         <Store size={20} />
         <p><strong>{dashboard.store.status === "active" ? "Boutique active" : dashboard.store.status === "suspended" ? "Boutique suspendue" : "Boutique en cours d’examen"}</strong><br />
-        {dashboard.store.status === "active" ? "Votre boutique est approuvée. Les produits restent soumis à leur propre validation." : "Vous pouvez préparer et soumettre vos produits. Rien ne sera affiché au public avant validation par SENSTYLE."}</p>
+        {dashboard.store.status === "active"
+          ? "Votre boutique est approuvée : vos nouveaux produits sont publiés directement après les contrôles techniques."
+          : dashboard.store.status === "suspended"
+            ? "Votre boutique est suspendue. La publication de nouveaux produits est désactivée."
+            : "C’est votre première publication : la boutique doit d’abord être vérifiée. Vos produits seront conservés en attente pendant cet examen."}</p>
       </div>}
       <form className="register sellerProductForm" onSubmit={submit}>
         <h4><PackagePlus size={19} /> Ajouter un produit</h4>
@@ -151,17 +157,17 @@ export default function SellerProducts() {
         <label>Description de la photo<input required minLength={3} maxLength={240} value={imageAlt} onChange={e=>setImageAlt(e.target.value)} placeholder="Vue de face de l’ensemble…" /></label>
         <p className="authNote">Formats acceptés : JPG, PNG et WebP. Taille maximale : 5 Mo. La photo est envoyée directement depuis votre appareil vers le stockage sécurisé de SENSTYLE.</p>
         {uploadProgress !== null && <p className="authNote" role="status">Téléversement de la photo : {uploadProgress}%</p>}
-        <button className="primary" disabled={saving || !categories.length}>{saving ? "Envoi en cours…" : "Soumettre le produit pour examen"}</button>
+        <button className="primary" disabled={saving || !categories.length || dashboard?.store.status === "suspended"}>{saving ? "Envoi en cours…" : dashboard?.store.status === "active" ? "Publier le produit" : "Envoyer la boutique et le produit pour examen"}</button>
       </form>
       {status && <p role="status" className="sellerProductStatus">{status}</p>}
       <div className="sellerProductList">
         <h4>Mes produits ({dashboard?.items.length ?? 0})</h4>
         {!dashboard?.items.length ? <p>Aucun produit soumis pour le moment.</p> : dashboard.items.map(item => <article key={item.id}>
           <div><strong>{item.title}</strong><small>{item.categoryName} · {money(item.priceXof)} · Stock : {item.stockOnHand ?? 0}</small></div>
-          <span className="sellerProductBadge"><Clock3 size={14} /> {item.status === "pending_review" ? "En examen" : item.status}</span>
+          <span className="sellerProductBadge"><Clock3 size={14} /> {item.status === "published" ? "Publié" : item.status === "pending_review" ? "En examen" : item.status}</span>
         </article>)}
       </div>
-      <p className="authNote"><CheckCircle2 size={15} /> Aucun produit de test n’est publié automatiquement. Les validations de la boutique et du produit restent nécessaires.</p>
+      <p className="authNote"><CheckCircle2 size={15} /> Les boutiques approuvées publient directement. Les premières boutiques restent en examen avant leur ouverture au public.</p>
     </section>
   );
 }
