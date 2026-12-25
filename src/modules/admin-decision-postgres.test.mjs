@@ -45,7 +45,7 @@ test("admin moderation route executes against real PostgreSQL transactions", { s
     schemaModule = await import(generatedSchemaPath.href);
 
     const routeSource = await readFile(new URL("../app/api/v1/admin/decision/route.ts", import.meta.url), "utf8");
-    const routeCompiled = ts.transpileModule(routeSource.replace(/^import .*;\\s*$/gm, ""), {
+    const routeCompiled = ts.transpileModule(routeSource.replace(/^import .*;\s*$/gm, ""), {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     }).outputText;
     const db = drizzle(pool);
@@ -65,7 +65,7 @@ test("admin moderation route executes against real PostgreSQL transactions", { s
       },
     };
     globalThis.__senstyleAdminRouteTestDeps = dependencies;
-    const prefix = "const { and, eq, inArray, db, moderationAuditLog, productReports, products, stores, getSenstyleAdmin, readJsonBody } = globalThis.__senstyleAdminRouteTestDeps;\\n";
+    const prefix = "const { and, eq, inArray, db, moderationAuditLog, productReports, products, stores, getSenstyleAdmin, readJsonBody } = globalThis.__senstyleAdminRouteTestDeps;\n";
     const routeModuleUrl = `data:text/javascript;base64,${Buffer.from(prefix + routeCompiled).toString("base64")}#postgres-${randomUUID()}`;
     const { POST } = await import(routeModuleUrl);
 
