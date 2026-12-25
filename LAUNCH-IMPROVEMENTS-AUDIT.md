@@ -72,6 +72,7 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 - Tests unitaires : validation du profil vendeur, parsing du profil public, règles du panier et autres suites du dépôt exécutées par CI.
 - Revue de code de la route vendeur : session Neon Auth vérifiée, email vérifié, boutique liée au sujet authentifié, refus des requêtes cross-site/origine invalide, JSON obligatoire, corps limité à 8 Ko, boutiques suspendues bloquées.
 - Limite : aucune session vendeur réelle ni fiche produit publiée de test n'a été utilisée pour un test de bout en bout sur le Preview.
+- Accès administration Preview incomplet : la route `getSenstyleAdmin()` exige `SENSTYLE_ADMIN_EMAILS`. Cette variable est absente du périmètre de la nouvelle branche ; la variable existante de l'ancienne branche est de type secret et sa valeur ne peut pas être récupérée pour une copie automatique. Ajouter explicitement l'adresse e-mail vérifiée du compte administrateur dans la variable Preview de la nouvelle branche avant de tester le centre de modération. Ne pas inventer ni exposer cette adresse.
 - Limite : tests manuels sur Safari iOS, Android Chrome, petit écran et réseau mobile non exécutés ; ils nécessitent un appareil et une interaction réels.
 
 ## 5. Livraison en libre-service — règle métier et état actuel
