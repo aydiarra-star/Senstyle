@@ -158,6 +158,7 @@ export default function SellerAccount({ region }: { region: string }) {
       <section className="sellerAuth">
         <h3>Votre compte vendeur</h3>
         <p>Connecté avec <strong>{user.email}</strong>. Votre compte est obligatoire pour déposer une candidature de boutique.</p>
+        <p className="authNote">Après l’envoi de votre candidature, votre espace vendeur s’ouvre automatiquement pour ajouter vos premiers produits. La boutique et chaque produit restent soumis à validation.</p>
         <form className="register" onSubmit={submitApplication}>
           <label>Nom de la boutique<input name="shop" required minLength={2} maxLength={100} value={shop} onChange={e=>setShop(e.target.value)} placeholder="Nom de votre boutique" /></label>
           <label>Région<select value={selectedRegion} onChange={e=>setSelectedRegion(e.target.value)}>{regions.map(r=><option key={r} value={r}>{r}</option>)}</select></label>
