@@ -47,9 +47,17 @@ const titles = {
 };
 type Panel = keyof typeof titles | number;
 const image = (i: number) => i === 6 ? "/univers-6.svg" : i === 7 ? "/univers-7.svg" : `/univers-${i}.jpg`;
-function Brand() {
+function Brand({ refreshOnClick = false }: { refreshOnClick?: boolean }) {
   return (
-    <Link className="brand" href="/" aria-label="Senstyle, accueil">
+    <Link
+      className="brand"
+      href="/"
+      aria-label="Senstyle, accueil"
+      onClick={refreshOnClick ? (event) => {
+        event.preventDefault();
+        window.location.reload();
+      } : undefined}
+    >
       SENSTYLE<span>.</span>
     </Link>
   );
@@ -332,7 +340,7 @@ export default function Storefront() {
           >
             <Menu />
           </button>
-          <Brand />
+          <Brand refreshOnClick />
           {searchBox()}
           <div className="actions">
             <button aria-label="Mon compte" onClick={() => open("client")}>
