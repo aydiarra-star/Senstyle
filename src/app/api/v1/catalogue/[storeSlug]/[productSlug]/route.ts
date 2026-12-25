@@ -24,7 +24,7 @@ const unavailable = () => Response.json(
   { status: 503, headers: { "Cache-Control": "no-store" } },
 );
 
-export async function GET(_request: Request, { params }: RouteContext) {
+export async function GET(request: Request, { params }: RouteContext) {
   const { storeSlug, productSlug } = await params;
   if (!isValidPublicSlug(storeSlug) || !isValidPublicSlug(productSlug)) {
     return Response.json(
@@ -106,10 +106,10 @@ export async function GET(_request: Request, { params }: RouteContext) {
           store: { name: product.storeName, slug: product.storeSlug },
           category: { name: product.categoryName, slug: product.categorySlug },
           variants: variants.map(serializePublicVariant),
-          media: media.map(serializePublicMedia).filter((item) => item !== null),
+          media: media.map((item) => serializePublicMedia({\n            ...item,\n            url: item.url.startsWith("seller-products/")\n              ? new URL(`/api/v1/media/${item.id}`, request.url).toString()\n              : item.url,\n          })).filter((item) => item !== null),
         },
       },
-      { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=60" } },
+      { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
     return unavailable();
