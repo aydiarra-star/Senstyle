@@ -20,7 +20,7 @@ export async function GET() {
       db.select({
         id: products.id, title: products.title, description: products.description,
         createdAt: products.createdAt, storeId: stores.id, storeName: stores.name,
-        storeStatus: stores.status, mediaUrl: productMedia.url, mediaAlt: productMedia.altText,
+        storeStatus: stores.status, mediaId: productMedia.id, mediaUrl: productMedia.url, mediaAlt: productMedia.altText,
         priceXof: productVariants.priceXof, stock: productVariants.stockOnHand,
       }).from(products)
         .innerJoin(stores, eq(products.storeId, stores.id))
@@ -37,7 +37,8 @@ export async function GET() {
         .where(inArray(productReports.status, ["open", "reviewing"]))
         .orderBy(asc(productReports.createdAt)),
     ]);
-    return Response.json({ ok: true, pendingStores, pendingProducts, openReports }, { headers: { "Cache-Control": "no-store" } });
+    const productsWithAdminMedia = pendingProducts.map((item) => ({ ...item, mediaUrl: item.mediaId && item.mediaUrl?.startsWith("seller-products/") ? `/api/v1/admin/media/${item.mediaId}` : item.mediaUrl }));
+    return Response.json({ ok: true, pendingStores, pendingProducts: productsWithAdminMedia, openReports }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ ok: false, error: "admin_reviews_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
