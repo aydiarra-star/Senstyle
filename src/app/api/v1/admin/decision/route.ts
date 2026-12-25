@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { productReports, products, stores } from "@/db/schema";
+import { moderationAuditLog, productReports, products, stores } from "@/db/schema";
 import { getSenstyleAdmin } from "@/lib/auth/admin";
 import { readJsonBody } from "@/modules/read-json-body";
 
@@ -26,54 +26,76 @@ export async function POST(request: Request) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId)) return fail(422, "invalid_target");
 
   if (targetType === "store" && (decision === "approve" || decision === "reject")) {
-    const [updated] = await db.update(stores).set({
-      status: decision === "approve" ? "active" : "suspended",
-      updatedAt: new Date(),
-    }).where(and(eq(stores.id, targetId), eq(stores.status, "pending_review"))).returning({ id: stores.id });
-    if (!updated) return fail(409, "store_already_reviewed");
+    const applied = await db.transaction(async (tx) => {
+      const [updated] = await tx.update(stores).set({
+        status: decision === "approve" ? "active" : "suspended",
+        updatedAt: new Date(),
+      }).where(and(eq(stores.id, targetId), eq(stores.status, "pending_review"))).returning({ id: stores.id });
+      if (!updated) return false;
+      await tx.insert(moderationAuditLog).values({
+        actorSubject: admin.id, actorEmail: admin.email, targetType: "store", targetId,
+        decision, previousStatus: "pending_review", nextStatus: decision === "approve" ? "active" : "suspended",
+      });
+      return true;
+    });
+    if (!applied) return fail(409, "store_already_reviewed");
     return Response.json({ ok: true, message: decision === "approve" ? "Boutique approuvée. Les produits en examen restent à valider séparément." : "Boutique suspendue." }, { headers: { "Cache-Control": "no-store" } });
   }
 
   if (targetType === "product" && (decision === "publish" || decision === "reject")) {
-    const [product] = await db.select({ id: products.id, storeStatus: stores.status }).from(products)
-      .innerJoin(stores, eq(products.storeId, stores.id))
-      .where(and(eq(products.id, targetId), eq(products.status, "pending_review"))).limit(1);
-    if (!product) return fail(404, "pending_product_not_found");
-    if (decision === "publish" && product.storeStatus !== "active") return fail(409, "store_must_be_approved_first");
-    const [updated] = await db.update(products).set({
-      status: decision === "publish" ? "published" : "archived",
-      publishedAt: decision === "publish" ? new Date() : null,
-      updatedAt: new Date(),
-    }).where(and(eq(products.id, targetId), eq(products.status, "pending_review"))).returning({ id: products.id });
-    if (!updated) return fail(409, "product_already_reviewed");
+    const applied = await db.transaction(async (tx) => {
+      const [product] = await tx.select({ id: products.id, status: products.status, storeStatus: stores.status }).from(products)
+        .innerJoin(stores, eq(products.storeId, stores.id))
+        .where(and(eq(products.id, targetId), eq(products.status, "pending_review"))).limit(1);
+      if (!product) return "missing" as const;
+      if (decision === "publish" && product.storeStatus !== "active") return "store_inactive" as const;
+      const nextStatus = decision === "publish" ? "published" : "archived";
+      const [updated] = await tx.update(products).set({
+        status: nextStatus, publishedAt: decision === "publish" ? new Date() : null, updatedAt: new Date(),
+      }).where(and(eq(products.id, targetId), eq(products.status, "pending_review"))).returning({ id: products.id });
+      if (!updated) return "conflict" as const;
+      await tx.insert(moderationAuditLog).values({
+        actorSubject: admin.id, actorEmail: admin.email, targetType: "product", targetId,
+        decision, previousStatus: product.status, nextStatus,
+      });
+      return "applied" as const;
+    });
+    if (applied === "missing") return fail(404, "pending_product_not_found");
+    if (applied === "store_inactive") return fail(409, "store_must_be_approved_first");
+    if (applied === "conflict") return fail(409, "product_already_reviewed");
     return Response.json({ ok: true, message: decision === "publish" ? "Produit publié." : "Produit refusé et archivé." }, { headers: { "Cache-Control": "no-store" } });
   }
 
   if (targetType === "report" && (decision === "actioned" || decision === "dismissed")) {
-    const [report] = await db.select({ id: productReports.id, productId: productReports.productId }).from(productReports).where(and(
-      eq(productReports.id, targetId),
-      inArray(productReports.status, ["open", "reviewing"]),
-    )).limit(1);
-    if (!report) return fail(404, "open_report_not_found");
     const applied = await db.transaction(async (tx) => {
+      const [report] = await tx.select({ id: productReports.id, productId: productReports.productId }).from(productReports).where(and(
+        eq(productReports.id, targetId), inArray(productReports.status, ["open", "reviewing"]),
+      )).limit(1);
+      if (!report) return "missing" as const;
       const [updatedReport] = await tx.update(productReports).set({
-        status: decision,
-        reviewedAt: new Date(),
-      }).where(and(
-        eq(productReports.id, targetId),
-        inArray(productReports.status, ["open", "reviewing"]),
-      )).returning({ id: productReports.id });
-      if (!updatedReport) return false;
+        status: decision, reviewedAt: new Date(),
+      }).where(and(eq(productReports.id, targetId), inArray(productReports.status, ["open", "reviewing"])))
+        .returning({ id: productReports.id });
+      if (!updatedReport) return "conflict" as const;
+      await tx.insert(moderationAuditLog).values({
+        actorSubject: admin.id, actorEmail: admin.email, targetType: "report", targetId,
+        relatedTargetId: report.productId, decision, previousStatus: "open_or_reviewing", nextStatus: decision,
+      });
       if (decision === "actioned") {
-        await tx.update(products).set({
-          status: "archived",
-          publishedAt: null,
-          updatedAt: new Date(),
-        }).where(eq(products.id, report.productId));
+        const [product] = await tx.select({ status: products.status }).from(products).where(eq(products.id, report.productId)).limit(1);
+        if (product && product.status !== "archived") {
+          await tx.update(products).set({ status: "archived", publishedAt: null, updatedAt: new Date() })
+            .where(eq(products.id, report.productId));
+          await tx.insert(moderationAuditLog).values({
+            actorSubject: admin.id, actorEmail: admin.email, targetType: "product", targetId: report.productId,
+            relatedTargetId: targetId, decision: "actioned", previousStatus: product.status, nextStatus: "archived",
+          });
+        }
       }
-      return true;
+      return "applied" as const;
     });
-    if (!applied) return fail(409, "report_already_reviewed");
+    if (applied === "missing") return fail(404, "open_report_not_found");
+    if (applied === "conflict") return fail(409, "report_already_reviewed");
     return Response.json({ ok: true, message: decision === "actioned" ? "Produit retiré du catalogue et signalement traité." : "Signalement classé sans suite." }, { headers: { "Cache-Control": "no-store" } });
   }
 
