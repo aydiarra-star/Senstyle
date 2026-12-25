@@ -226,7 +226,7 @@ export const storeDeliveryProfiles = pgTable(
     check("store_delivery_modes_valid", sql`cardinality(${t.deliveryModes}) BETWEEN 1 AND 3 AND ${t.deliveryModes} <@ ARRAY['seller_delivery','pickup','meeting_point']::varchar[]`),
     check("store_delivery_zones_valid", sql`cardinality(${t.deliveryZones}) <= 20 AND array_position(${t.deliveryZones}, '') IS NULL`),
     check("store_delivery_fee_type_valid", sql`${t.feeType} IN ('to_agree','free','fixed','quote')`),
-    check("store_delivery_fee_amount_valid", sql`(${t.feeType} = 'fixed' AND ${t.feeAmountXof} > 0 AND ${t.feeAmountXof} <= 9007199254740991) OR (${t.feeType} <> 'fixed' AND ${t.feeAmountXof} IS NULL)`),
+    check("store_delivery_fee_amount_valid", sql`(${t.feeType} = 'fixed' AND ${t.feeAmountXof} IS NOT NULL AND ${t.feeAmountXof} > 0 AND ${t.feeAmountXof} <= 9007199254740991) OR (${t.feeType} <> 'fixed' AND ${t.feeAmountXof} IS NULL)`),
     check("store_delivery_delay_length", sql`${t.estimatedDelay} IS NULL OR length(trim(${t.estimatedDelay})) BETWEEN 2 AND 120`),
     check("store_delivery_instructions_length", sql`${t.instructions} IS NULL OR length(trim(${t.instructions})) <= 500`),
   ],
