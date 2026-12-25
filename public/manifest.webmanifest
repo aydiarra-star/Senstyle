@@ -1,0 +1,17 @@
+{
+  "name": "SENSTYLE",
+  "short_name": "SENSTYLE",
+  "description": "La mode de toute la famille",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/senstyle-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
