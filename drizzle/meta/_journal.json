@@ -43,6 +43,13 @@
       "when": 1798194000000,
       "tag": "0005_moderation_audit_log",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798200000000,
+      "tag": "0006_store_delivery_profiles",
+      "breakpoints": true
     }
   ]
 }
