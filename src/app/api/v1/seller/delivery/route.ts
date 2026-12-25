@@ -17,7 +17,10 @@ export async function GET() {
     return Response.json({ ok: true, profile: profile ?? null }, {
       headers: { "Cache-Control": "no-store" },
     });
-  } catch {
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "42P01") {
+      return Response.json({ ok: false, error: "delivery_profile_migration_pending" }, { status: 503 });
+    }
     return Response.json({ ok: false, error: "delivery_profile_unavailable" }, { status: 503 });
   }
 }
@@ -64,7 +67,10 @@ export async function PUT(request: Request) {
     return Response.json({ ok: true, profile }, {
       headers: { "Cache-Control": "no-store" },
     });
-  } catch {
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "42P01") {
+      return fail(503, "delivery_profile_migration_pending");
+    }
     return fail(503, "delivery_profile_save_failed");
   }
 }
