@@ -1,3 +1,4 @@
+import { get } from "@vercel/blob";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -19,7 +20,7 @@ type ProductInput = {
   sku: string;
   priceXof: number;
   stockOnHand: number;
-  imageUrl: string;
+  imagePath: string;
   imageAlt: string;
 };
 
@@ -37,10 +38,8 @@ function parseProduct(value: unknown): ProductInput | null {
   const sku = typeof data.sku === "string" ? data.sku.trim() : "";
   const priceXof = data.priceXof;
   const stockOnHand = data.stockOnHand;
-  const imageUrl = typeof data.imageUrl === "string" ? data.imageUrl.trim() : "";
+  const imagePath = typeof data.imagePath === "string" ? data.imagePath.trim() : "";
   const imageAlt = typeof data.imageAlt === "string" ? data.imageAlt.trim() : "";
-  let parsedUrl: URL;
-  try { parsedUrl = new URL(imageUrl); } catch { return null; }
   if (
     title.length < 2 || title.length > 180 ||
     description.length < 10 || description.length > 5000 ||
@@ -48,10 +47,10 @@ function parseProduct(value: unknown): ProductInput | null {
     sku.length < 2 || sku.length > 80 ||
     typeof priceXof !== "number" || !Number.isSafeInteger(priceXof) || priceXof <= 0 ||
     typeof stockOnHand !== "number" || !Number.isSafeInteger(stockOnHand) || stockOnHand < 0 || stockOnHand > 1000000 ||
-    parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password ||
+    imagePath.length < 20 || imagePath.length > 512 || !/^seller-products\/[0-9a-f-]{36}\/[A-Za-z0-9._/-]+$/.test(imagePath) || imagePath.includes("..") ||
     imageAlt.length < 3 || imageAlt.length > 240
   ) return null;
-  return { title, description, categoryId, sku, priceXof, stockOnHand, imageUrl, imageAlt };
+  return { title, description, categoryId, sku, priceXof, stockOnHand, imagePath, imageAlt };
 }
 
 async function currentSeller() {
@@ -153,6 +152,12 @@ export async function POST(request: Request) {
   try {
     const store = await currentSeller();
     if (!store) return fail(403, "seller_application_required");
+    if (!input.imagePath.startsWith(`seller-products/${store.id}/`)) return fail(422, "invalid_product_image");
+    const image = await get(input.imagePath, { access: "private" });
+    if (!image || image.statusCode !== 200 || !["image/jpeg", "image/png", "image/webp"].includes(image.blob.contentType) || image.blob.size > 5 * 1024 * 1024) {
+      return fail(422, "invalid_product_image");
+    }
+
     const [category] = await db.select({ id: catalogCategories.id })
       .from(catalogCategories).where(and(
         eq(catalogCategories.id, input.categoryId),
@@ -172,7 +177,7 @@ export async function POST(request: Request) {
       }).returning({ id: products.id, title: products.title, status: products.status });
       await tx.insert(productMedia).values({
         productId: product.id,
-        url: input.imageUrl,
+        url: input.imagePath,
         altText: input.imageAlt,
         sortOrder: 0,
       });
