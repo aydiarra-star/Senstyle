@@ -206,3 +206,28 @@ export const moderationAuditLog = pgTable(
     check("moderation_audit_status_nonempty", sql`length(trim(${t.previousStatus})) > 0 AND length(trim(${t.nextStatus})) > 0`),
   ],
 );
+
+
+/** Seller-owned delivery settings; only explicitly published profiles are exposed publicly. */
+export const storeDeliveryProfiles = pgTable(
+  "store_delivery_profiles",
+  {
+    storeId: uuid("store_id").primaryKey().references(() => stores.id, { onDelete: "cascade" }),
+    deliveryModes: varchar("delivery_modes", { length: 32 }).array().notNull().default(["seller_delivery"]),
+    deliveryZones: varchar("delivery_zones", { length: 80 }).array().notNull().default([]),
+    feeType: varchar("fee_type", { length: 16 }).notNull().default("to_agree"),
+    feeAmountXof: bigint("fee_amount_xof", { mode: "number" }),
+    estimatedDelay: varchar("estimated_delay", { length: 120 }),
+    instructions: varchar({ length: 500 }),
+    isPublic: boolean("is_public").notNull().default(false),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    check("store_delivery_modes_valid", sql`cardinality(${t.deliveryModes}) BETWEEN 1 AND 3 AND ${t.deliveryModes} <@ ARRAY['seller_delivery','pickup','meeting_point']::varchar[]`),
+    check("store_delivery_zones_valid", sql`cardinality(${t.deliveryZones}) <= 20 AND array_position(${t.deliveryZones}, '') IS NULL`),
+    check("store_delivery_fee_type_valid", sql`${t.feeType} IN ('to_agree','free','fixed','quote')`),
+    check("store_delivery_fee_amount_valid", sql`(${t.feeType} = 'fixed' AND ${t.feeAmountXof} > 0 AND ${t.feeAmountXof} <= 9007199254740991) OR (${t.feeType} <> 'fixed' AND ${t.feeAmountXof} IS NULL)`),
+    check("store_delivery_delay_length", sql`${t.estimatedDelay} IS NULL OR length(trim(${t.estimatedDelay})) BETWEEN 2 AND 120`),
+    check("store_delivery_instructions_length", sql`${t.instructions} IS NULL OR length(trim(${t.instructions})) <= 500`),
+  ],
+);
