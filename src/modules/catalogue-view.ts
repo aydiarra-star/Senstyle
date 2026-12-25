@@ -6,7 +6,17 @@ export type PublicCatalogueVariant = {
   inStock: boolean;
 };
 
+export type PublicDeliveryProfile = {
+  deliveryModes: ("seller_delivery" | "pickup" | "meeting_point")[];
+  deliveryZones: string[];
+  feeType: "to_agree" | "free" | "fixed" | "quote";
+  feeAmountXof: number | null;
+  estimatedDelay: string | null;
+  instructions: string | null;
+};
+
 export type PublicCatalogueItem = {
+  delivery?: PublicDeliveryProfile | null;
   id: string;
   title: string;
   slug: string;
@@ -74,8 +84,31 @@ export function parsePublicCataloguePage(value: unknown): PublicCataloguePage | 
       media.push({ url: image.url, altText: image.altText, sortOrder: image.sortOrder as number });
     }
 
+    let delivery: PublicDeliveryProfile | null = null;
+    if (raw.delivery !== undefined && raw.delivery !== null) {
+      if (!isRecord(raw.delivery) || !Array.isArray(raw.delivery.deliveryModes) ||
+          !Array.isArray(raw.delivery.deliveryZones) ||
+          !raw.delivery.deliveryModes.every((mode) => mode === "seller_delivery" || mode === "pickup" || mode === "meeting_point") ||
+          !raw.delivery.deliveryZones.every((zone) => isText(zone) && zone.trim().length >= 2 && zone.length <= 80) ||
+          !(raw.delivery.feeType === "to_agree" || raw.delivery.feeType === "free" || raw.delivery.feeType === "fixed" || raw.delivery.feeType === "quote") ||
+          !(raw.delivery.feeAmountXof === null || (Number.isSafeInteger(raw.delivery.feeAmountXof) && (raw.delivery.feeAmountXof as number) > 0)) ||
+          !(raw.delivery.estimatedDelay === null || isText(raw.delivery.estimatedDelay)) ||
+          !(raw.delivery.instructions === null || isText(raw.delivery.instructions))) return null;
+      if ((raw.delivery.feeType === "fixed" && raw.delivery.feeAmountXof === null) ||
+          (raw.delivery.feeType !== "fixed" && raw.delivery.feeAmountXof !== null)) return null;
+      delivery = {
+        deliveryModes: raw.delivery.deliveryModes as PublicDeliveryProfile["deliveryModes"],
+        deliveryZones: raw.delivery.deliveryZones as string[],
+        feeType: raw.delivery.feeType as PublicDeliveryProfile["feeType"],
+        feeAmountXof: raw.delivery.feeAmountXof as number | null,
+        estimatedDelay: raw.delivery.estimatedDelay as string | null,
+        instructions: raw.delivery.instructions as string | null,
+      };
+    }
+
     items.push({
       id: raw.id,
+      delivery,
       title: raw.title,
       slug: raw.slug,
       description: raw.description,
