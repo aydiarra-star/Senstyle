@@ -45,11 +45,7 @@ export default function SellerProducts() {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [previews, setPreviews] = useState<string[]>([]);
 
-  useEffect(() => {
-    const urls = imageFiles.map(file => URL.createObjectURL(file));
-    setPreviews(urls);
-    return () => urls.forEach(url => URL.revokeObjectURL(url));
-  }, [imageFiles]);
+  useEffect(() => () => previews.forEach(url => URL.revokeObjectURL(url)), [previews]);
 
   const refresh = useCallback(async () => {
     try {
@@ -176,14 +172,21 @@ export default function SellerProducts() {
             type="file"
             multiple
             accept="image/jpeg,image/png,image/webp"
-            onChange={e => setImageFiles(Array.from(e.target.files ?? []))}
+            onChange={e => {
+              const files = Array.from(e.target.files ?? []);
+              setImageFiles(files);
+              setPreviews(files.map(file => URL.createObjectURL(file)));
+            }}
           />
         </label>
         {imageFiles.length > 0 && <div className="sellerImagePreview" aria-label="Aperçu des photos sélectionnées">
           {imageFiles.map((file, index) => <div className="sellerImagePreviewItem" key={`${file.name}-${file.lastModified}-${index}`}>
             <img src={previews[index]} alt={`Aperçu ${index + 1} : ${file.name}`} />
             <span>{file.name} · {(file.size / (1024 * 1024)).toFixed(2)} Mo</span>
-            <button type="button" aria-label={`Retirer ${file.name}`} disabled={saving} onClick={() => setImageFiles(current => current.filter((_, itemIndex) => itemIndex !== index))}><X size={15} /></button>
+            <button type="button" aria-label={`Retirer ${file.name}`} disabled={saving} onClick={() => {
+              setImageFiles(current => current.filter((_, itemIndex) => itemIndex !== index));
+              setPreviews(current => current.filter((_, itemIndex) => itemIndex !== index));
+            }}><X size={15} /></button>
           </div>)}
         </div>}
         <label>Description des photos<input required minLength={3} maxLength={240} value={imageAlt} onChange={e=>setImageAlt(e.target.value)} placeholder="Ex. Vue de face et détails du tissu…" /></label>
