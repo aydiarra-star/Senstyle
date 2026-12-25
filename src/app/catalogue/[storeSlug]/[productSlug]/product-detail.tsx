@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, Store, ShoppingBag, Flag } from "lucide-react";
 import { addCartLine, type CartLine, validateCartLine } from "@/modules/cart";
+import { MARKETPLACE_DELIVERY_NOTICE } from "@/modules/delivery";
 import {
   formatXof,
   parsePublicCataloguePage,
@@ -153,6 +154,7 @@ export default function ProductDetail({
           <div className="eyebrow">{item.category.name}</div>
           <h1 id="product-title">{item.title}</h1>
           <p className="productStore">Proposé par {item.store.name}</p>
+          <p className="productDeliveryNotice">{MARKETPLACE_DELIVERY_NOTICE}</p>
           <p className="productDescription">{item.description}</p>
           {selected ? (
             <>
