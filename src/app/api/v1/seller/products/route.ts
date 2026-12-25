@@ -14,6 +14,7 @@ import { getInitialProductStatus } from "@/modules/product-publication";
 
 export const dynamic = "force-dynamic";
 
+type ProductImageInput = { imagePath: string; imageAlt: string };
 type ProductInput = {
   title: string;
   description: string;
@@ -21,9 +22,12 @@ type ProductInput = {
   sku: string;
   priceXof: number;
   stockOnHand: number;
-  imagePath: string;
-  imageAlt: string;
+  images: ProductImageInput[];
 };
+
+const MAX_PRODUCT_IMAGES = 8;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function slugify(value: string) {
   return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
@@ -39,19 +43,30 @@ function parseProduct(value: unknown): ProductInput | null {
   const sku = typeof data.sku === "string" ? data.sku.trim() : "";
   const priceXof = data.priceXof;
   const stockOnHand = data.stockOnHand;
-  const imagePath = typeof data.imagePath === "string" ? data.imagePath.trim() : "";
-  const imageAlt = typeof data.imageAlt === "string" ? data.imageAlt.trim() : "";
+  const rawImages = data.images;
+  if (!Array.isArray(rawImages) || rawImages.length < 1 || rawImages.length > MAX_PRODUCT_IMAGES) return null;
+  const images: ProductImageInput[] = [];
+  for (const rawImage of rawImages) {
+    if (!rawImage || typeof rawImage !== "object" || Array.isArray(rawImage)) return null;
+    const image = rawImage as Record<string, unknown>;
+    const imagePath = typeof image.imagePath === "string" ? image.imagePath.trim() : "";
+    const imageAlt = typeof image.imageAlt === "string" ? image.imageAlt.trim() : "";
+    if (
+      imagePath.length < 20 || imagePath.length > 512 ||
+      !/^seller-products\/[0-9a-f-]{36}\/[A-Za-z0-9._/-]+$/.test(imagePath) ||
+      imagePath.includes("..") || imageAlt.length < 3 || imageAlt.length > 240
+    ) return null;
+    images.push({ imagePath, imageAlt });
+  }
   if (
     title.length < 2 || title.length > 180 ||
     description.length < 10 || description.length > 5000 ||
     !/^[a-z0-9_-]{1,64}$/.test(categoryId) ||
     sku.length < 2 || sku.length > 80 ||
     typeof priceXof !== "number" || !Number.isSafeInteger(priceXof) || priceXof <= 0 ||
-    typeof stockOnHand !== "number" || !Number.isSafeInteger(stockOnHand) || stockOnHand < 0 || stockOnHand > 1000000 ||
-    imagePath.length < 20 || imagePath.length > 512 || !/^seller-products\/[0-9a-f-]{36}\/[A-Za-z0-9._/-]+$/.test(imagePath) || imagePath.includes("..") ||
-    imageAlt.length < 3 || imageAlt.length > 240
+    typeof stockOnHand !== "number" || !Number.isSafeInteger(stockOnHand) || stockOnHand < 0 || stockOnHand > 1000000
   ) return null;
-  return { title, description, categoryId, sku, priceXof, stockOnHand, imagePath, imageAlt };
+  return { title, description, categoryId, sku, priceXof, stockOnHand, images };
 }
 
 async function currentSeller() {
@@ -76,8 +91,6 @@ async function currentSeller() {
     region: stores.region,
   }).from(stores).where(eq(stores.ownerSubject, subject)).limit(1);
 
-  // Backfill the store for seller applications created before this dashboard
-  // existed. The store remains pending_review and is never publicly visible.
   if (!store) {
     const name = registration.shop?.trim() || "Boutique en examen";
     const slug = `${slugify(name) || "boutique"}-${crypto.randomUUID().slice(0, 8)}`;
@@ -94,8 +107,6 @@ async function currentSeller() {
       status: stores.status,
       region: stores.region,
     });
-    // Another request may have created the store after our initial lookup.
-    // The unique owner index makes this race safe; load the winner on conflict.
     if (created) {
       store = created;
     } else {
@@ -168,11 +179,20 @@ export async function POST(request: Request) {
     const store = await currentSeller();
     if (!store) return fail(403, "seller_application_required");
     if (store.status === "suspended") return fail(403, "store_suspended");
-    if (!input.imagePath.startsWith(`seller-products/${store.id}/`)) return fail(422, "invalid_product_image");
-    const image = await get(input.imagePath, { access: "private" });
-    if (!image || image.statusCode !== 200 || !["image/jpeg", "image/png", "image/webp"].includes(image.blob.contentType) || image.blob.size > 5 * 1024 * 1024) {
+    if (input.images.some(image => !image.imagePath.startsWith(`seller-products/${store.id}/`))) {
       return fail(422, "invalid_product_image");
     }
+
+    const verifiedImages = await Promise.all(input.images.map(async image => {
+      const blob = await get(image.imagePath, { access: "private" });
+      if (
+        !blob || blob.statusCode !== 200 ||
+        !IMAGE_TYPES.includes(blob.blob.contentType) ||
+        blob.blob.size > MAX_IMAGE_SIZE
+      ) return null;
+      return image;
+    }));
+    if (verifiedImages.some(image => image === null)) return fail(422, "invalid_product_image");
 
     const [category] = await db.select({ id: catalogCategories.id })
       .from(catalogCategories).where(and(
@@ -193,12 +213,12 @@ export async function POST(request: Request) {
         status: productStatus,
         publishedAt: null,
       }).returning({ id: products.id, title: products.title, status: products.status });
-      await tx.insert(productMedia).values({
+      await tx.insert(productMedia).values(verifiedImages.map((image, sortOrder) => ({
         productId: product.id,
-        url: input.imagePath,
-        altText: input.imageAlt,
-        sortOrder: 0,
-      });
+        url: image!.imagePath,
+        altText: image!.imageAlt,
+        sortOrder,
+      })));
       await tx.insert(productVariants).values({
         productId: product.id,
         sku: input.sku,
