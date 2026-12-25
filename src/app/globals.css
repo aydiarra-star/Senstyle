@@ -1339,3 +1339,33 @@ button:disabled {
 .authCard > p { color: #635f59; line-height: 1.6; margin-bottom: 18px; }
 .authCard .register .primary { width: 100%; margin-top: 24px; }
 .authCard > a:last-child { display: inline-block; margin-top: 20px; color: var(--terra); }
+
+
+/* Seller product workspace: responsive, accessible and review-gated. */
+.sellerProducts { margin-top: 24px; }
+.sellerProductsHeader { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.sellerProductsHeader h3 { margin:6px 0 0; font-size:clamp(23px,5vw,32px); }
+.sellerRefresh { display:grid; place-items:center; width:42px; height:42px; border:1px solid var(--line); border-radius:50%; }
+.sellerReviewNotice { display:flex; align-items:flex-start; gap:12px; margin:18px 0 24px; padding:16px; border:1px solid #e8d8c8; border-radius:12px; background:#faf5ef; color:#5f5146; }
+.sellerReviewNotice > svg { flex:0 0 auto; color:var(--terra); margin-top:2px; }
+.sellerReviewNotice p { margin:0; font-size:13px; line-height:1.6; }
+.sellerProductForm { padding:20px; border:1px solid var(--line); border-radius:14px; background:#fffefa; }
+.sellerProductForm h4,.sellerProductList h4 { display:flex; align-items:center; gap:9px; margin:0 0 12px; font-size:19px; }
+.sellerProductForm h4 svg { color:var(--terra); }
+.sellerProductForm textarea { display:block; width:100%; min-height:110px; margin-top:7px; padding:12px; border:1px solid #d5d0c8; border-radius:9px; resize:vertical; font:inherit; font-weight:400; }
+.sellerProductFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.sellerProductForm .primary { width:100%; margin-top:20px; justify-content:center; }
+.sellerProductStatus { margin:16px 0; padding:13px 15px; border-left:3px solid var(--terra); background:#f7f3ed; font-size:13px; line-height:1.6; }
+.sellerProductList { margin-top:28px; }
+.sellerProductList article { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:15px 0; border-bottom:1px solid var(--line); }
+.sellerProductList article > div { display:grid; gap:5px; min-width:0; }
+.sellerProductList article strong { overflow-wrap:anywhere; font-size:14px; }
+.sellerProductList article small { color:#716a62; font-size:12px; }
+.sellerProductBadge { display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; color:#8b5a2b; font-size:12px; }
+.sellerProducts > .authNote { display:flex; align-items:flex-start; gap:7px; margin-top:18px; }
+.sellerProducts > .authNote svg { flex:0 0 auto; margin-top:2px; color:#56714c; }
+@media (max-width:520px) {
+  .sellerProductForm { padding:15px; }
+  .sellerProductFields { grid-template-columns:1fr; gap:0; }
+  .sellerProductList article { align-items:flex-start; flex-direction:column; gap:8px; }
+}
