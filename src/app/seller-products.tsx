@@ -68,10 +68,9 @@ export default function SellerProducts() {
 
   const refresh = useCallback(async () => {
     try {
-      const [dashboardResponse, categoryResponse, deliveryResponse] = await Promise.all([
+      const [dashboardResponse, categoryResponse] = await Promise.all([
         fetch("/api/v1/seller/products", { cache: "no-store" }),
         fetch("/api/v1/categories", { cache: "no-store" }),
-        fetch("/api/v1/seller/delivery", { cache: "no-store" }),
       ]);
       if (dashboardResponse.status === 401) { setStatus("Votre session a expiré. Reconnectez-vous."); return; }
       if (!dashboardResponse.ok) { setStatus("Envoyez d’abord votre candidature vendeur pour ouvrir cet espace."); return; }
@@ -79,6 +78,8 @@ export default function SellerProducts() {
       const categoryData = await categoryResponse.json() as { items?: Category[] };
       setDashboard(dashboardData);
       setCategories(categoryData.items ?? []);
+      // The products endpoint initializes a first-time seller store; fetch its delivery profile afterwards.
+      const deliveryResponse = await fetch("/api/v1/seller/delivery", { cache: "no-store" });
       if (deliveryResponse.ok) {
         const deliveryData = await deliveryResponse.json() as { profile?: DeliveryProfile | null };
         const profile = deliveryData.profile;
