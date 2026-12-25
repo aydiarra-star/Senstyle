@@ -49,7 +49,8 @@ export default function SellerProducts() {
       const categoryData = await categoryResponse.json() as { items?: Category[] };
       setDashboard(dashboardData);
       setCategories(categoryData.items ?? []);
-      if (categoryData.items?.length) setCategoryId(current => current || categoryData.items![0].id);
+      const firstCategoryId = categoryData.items?.[0]?.id;
+      if (firstCategoryId) setCategoryId(current => current || firstCategoryId);
       setStatus("");
     } catch {
       setStatus("Impossible de charger votre espace vendeur. Réessayez.");
