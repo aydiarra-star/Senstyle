@@ -30,3 +30,7 @@ $$;
 CREATE TRIGGER "moderation_audit_log_append_only"
 BEFORE UPDATE OR DELETE ON "moderation_audit_log"
 FOR EACH ROW EXECUTE FUNCTION reject_moderation_audit_mutation();
+--> statement-breakpoint
+CREATE TRIGGER "moderation_audit_log_no_truncate"
+BEFORE TRUNCATE ON "moderation_audit_log"
+FOR EACH STATEMENT EXECUTE FUNCTION reject_moderation_audit_mutation();
