@@ -2,7 +2,7 @@
 
 import { upload } from "@vercel/blob/client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { CheckCircle2, Clock3, PackagePlus, RefreshCw, Store } from "lucide-react";
+import { CheckCircle2, Clock3, PackagePlus, RefreshCw, Store, X } from "lucide-react";
 
 type Category = { id: string; name: string };
 type Product = {
@@ -24,6 +24,7 @@ const money = (value: number | null) => value === null
   : new Intl.NumberFormat("fr-FR").format(value) + " FCFA";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_PRODUCT_IMAGES = 8;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function SellerProducts() {
@@ -38,10 +39,17 @@ export default function SellerProducts() {
   const [sku, setSku] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("1");
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [imageAlt, setImageAlt] = useState("");
   const [fileInputKey, setFileInputKey] = useState(0);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [previews, setPreviews] = useState<string[]>([]);
+
+  useEffect(() => {
+    const urls = imageFiles.map(file => URL.createObjectURL(file));
+    setPreviews(urls);
+    return () => urls.forEach(url => URL.revokeObjectURL(url));
+  }, [imageFiles]);
 
   const refresh = useCallback(async () => {
     try {
@@ -67,12 +75,17 @@ export default function SellerProducts() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!dashboard?.store.id || !imageFile) {
-      setStatus("Choisissez une photo de votre produit avant de continuer.");
+    if (!dashboard?.store.id || imageFiles.length === 0) {
+      setStatus("Choisissez au moins une photo de votre produit avant de continuer.");
       return;
     }
-    if (!IMAGE_TYPES.includes(imageFile.type) || imageFile.size > MAX_IMAGE_SIZE) {
-      setStatus("Photo refusée : utilisez JPG, PNG ou WebP, avec une taille maximale de 5 Mo.");
+    if (imageFiles.length > MAX_PRODUCT_IMAGES) {
+      setStatus(`Vous pouvez ajouter jusqu’à ${MAX_PRODUCT_IMAGES} photos par produit.`);
+      return;
+    }
+    const invalidFile = imageFiles.find(file => !IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_SIZE || file.size === 0);
+    if (invalidFile) {
+      setStatus(`Photo refusée : ${invalidFile.name}. Utilisez JPG, PNG ou WebP, avec une taille maximale de 5 Mo par photo.`);
       return;
     }
 
@@ -80,39 +93,45 @@ export default function SellerProducts() {
     setStatus("");
     setUploadProgress(0);
     try {
-      const blob = await upload(
-        `seller-products/${dashboard.store.id}/${imageFile.name}`,
-        imageFile,
-        {
-          access: "private",
-          handleUploadUrl: "/api/v1/seller/product-image",
-          onUploadProgress: ({ percentage }) => setUploadProgress(Math.round(percentage)),
-        },
-      );
-      setStatus("Photo téléversée. Enregistrement du produit…");
+      const uploaded = [];
+      for (let index = 0; index < imageFiles.length; index += 1) {
+        const file = imageFiles[index];
+        const blob = await upload(
+          `seller-products/${dashboard.store.id}/${file.name}`,
+          file,
+          {
+            access: "private",
+            handleUploadUrl: "/api/v1/seller/product-image",
+            onUploadProgress: ({ percentage }) => {
+              const completed = index * 100;
+              setUploadProgress(Math.round((completed + percentage) / imageFiles.length));
+            },
+          },
+        );
+        uploaded.push({ imagePath: blob.pathname, imageAlt });
+      }
+      setStatus("Photos téléversées. Enregistrement du produit…");
       const response = await fetch("/api/v1/seller/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title, description, categoryId, sku,
           priceXof: Number(price), stockOnHand: Number(stock),
-          imagePath: blob.pathname, imageAlt,
+          images: uploaded,
         }),
       });
       const result = await response.json() as { ok?: boolean; message?: string; error?: string };
       if (!response.ok) {
         setStatus(result.error === "invalid_product_image"
-          ? "La photo n’a pas pu être vérifiée. Sélectionnez-la à nouveau."
+          ? "Une ou plusieurs photos n’ont pas pu être vérifiées. Sélectionnez-les à nouveau."
           : result.error === "invalid_product"
-            ? "Vérifiez les champs du produit, son prix, son stock et sa photo."
+            ? "Vérifiez les champs du produit, son prix, son stock et ses photos."
             : "Le produit n’a pas pu être enregistré. Vérifiez votre candidature et réessayez.");
         return;
       }
-      const successMessage = result.message ?? (dashboard.store.status === "active"
-        ? "Produit publié."
-        : "Produit transmis avec votre boutique pour examen.");
+      const successMessage = result.message ?? "Produit enregistré pour examen.";
       setTitle(""); setDescription(""); setSku(""); setPrice(""); setStock("1");
-      setImageFile(null); setImageAlt(""); setFileInputKey(value => value + 1);
+      setImageFiles([]); setImageAlt(""); setFileInputKey(value => value + 1);
       await refresh();
       setStatus(successMessage);
     } catch {
@@ -135,7 +154,7 @@ export default function SellerProducts() {
         <Store size={20} />
         <p><strong>{dashboard.store.status === "active" ? "Boutique active" : dashboard.store.status === "suspended" ? "Boutique suspendue" : "Boutique en cours d’examen"}</strong><br />
         {dashboard.store.status === "active"
-          ? "Votre boutique est approuvée : vos nouveaux produits sont publiés directement après les contrôles techniques."
+          ? "Votre boutique est approuvée. Chaque nouveau produit reste soumis à la vérification de l’équipe avant publication."
           : dashboard.store.status === "suspended"
             ? "Votre boutique est suspendue. La publication de nouveaux produits est désactivée."
             : "C’est votre première publication : la boutique doit d’abord être vérifiée. Vos produits seront conservés en attente pendant cet examen."}</p>
@@ -150,14 +169,27 @@ export default function SellerProducts() {
           <label>Stock disponible<input required type="number" min="0" max="1000000" step="1" inputMode="numeric" value={stock} onChange={e=>setStock(e.target.value)} /></label>
         </div>
         <label>Référence / SKU<input required minLength={2} maxLength={80} value={sku} onChange={e=>setSku(e.target.value)} placeholder="EX-001" /></label>
-        <label>Photo du produit
-          <input key={fileInputKey} required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setImageFile(e.target.files?.[0] ?? null)} />
+        <label>Photos du produit (1 à {MAX_PRODUCT_IMAGES})
+          <input
+            key={fileInputKey}
+            required
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={e => setImageFiles(Array.from(e.target.files ?? []))}
+          />
         </label>
-        {imageFile && <p className="authNote">Photo choisie : {imageFile.name} · {(imageFile.size / (1024 * 1024)).toFixed(2)} Mo</p>}
-        <label>Description de la photo<input required minLength={3} maxLength={240} value={imageAlt} onChange={e=>setImageAlt(e.target.value)} placeholder="Vue de face de l’ensemble…" /></label>
-        <p className="authNote">Formats acceptés : JPG, PNG et WebP. Taille maximale : 5 Mo. La photo est envoyée directement depuis votre appareil vers le stockage sécurisé de SENSTYLE.</p>
-        {uploadProgress !== null && <p className="authNote" role="status">Téléversement de la photo : {uploadProgress}%</p>}
-        <button className="primary" disabled={saving || !categories.length || dashboard?.store.status === "suspended"}>{saving ? "Envoi en cours…" : dashboard?.store.status === "active" ? "Publier le produit" : "Envoyer la boutique et le produit pour examen"}</button>
+        {imageFiles.length > 0 && <div className="sellerImagePreview" aria-label="Aperçu des photos sélectionnées">
+          {imageFiles.map((file, index) => <div className="sellerImagePreviewItem" key={`${file.name}-${file.lastModified}-${index}`}>
+            <img src={previews[index]} alt={`Aperçu ${index + 1} : ${file.name}`} />
+            <span>{file.name} · {(file.size / (1024 * 1024)).toFixed(2)} Mo</span>
+            <button type="button" aria-label={`Retirer ${file.name}`} disabled={saving} onClick={() => setImageFiles(current => current.filter((_, itemIndex) => itemIndex !== index))}><X size={15} /></button>
+          </div>)}
+        </div>}
+        <label>Description des photos<input required minLength={3} maxLength={240} value={imageAlt} onChange={e=>setImageAlt(e.target.value)} placeholder="Ex. Vue de face et détails du tissu…" /></label>
+        <p className="authNote">Formats acceptés : JPG, PNG et WebP. Taille maximale : 5 Mo par photo, jusqu’à {MAX_PRODUCT_IMAGES} photos. Les images sont envoyées directement depuis votre appareil vers le stockage sécurisé de SENSTYLE.</p>
+        {uploadProgress !== null && <p className="authNote" role="status">Téléversement des photos : {uploadProgress}%</p>}
+        <button className="primary" disabled={saving || !categories.length || dashboard?.store.status === "suspended"}>{saving ? "Envoi en cours…" : "Enregistrer le produit pour examen"}</button>
       </form>
       {status && <p role="status" className="sellerProductStatus">{status}</p>}
       <div className="sellerProductList">
@@ -167,7 +199,7 @@ export default function SellerProducts() {
           <span className="sellerProductBadge"><Clock3 size={14} /> {item.status === "published" ? "Publié" : item.status === "pending_review" ? "En examen" : item.status}</span>
         </article>)}
       </div>
-      <p className="authNote"><CheckCircle2 size={15} /> Les boutiques approuvées publient directement. Les premières boutiques restent en examen avant leur ouverture au public.</p>
+      <p className="authNote"><CheckCircle2 size={15} /> Chaque nouveau produit est soumis à examen avant publication. Aucun produit n’est publié automatiquement par son formulaire de création.</p>
     </section>
   );
 }
