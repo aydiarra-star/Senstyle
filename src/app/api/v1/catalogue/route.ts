@@ -126,7 +126,12 @@ export async function GET(request: Request) {
       category: { name: row.categoryName, slug: row.categorySlug },
       variants: (variantsByProduct.get(row.id) ?? []).map(serializePublicVariant),
       media: (mediaByProduct.get(row.id) ?? [])
-        .map(serializePublicMedia)
+        .map((item) => serializePublicMedia({
+          ...item,
+          url: item.url.startsWith("seller-products/")
+            ? new URL(`/api/v1/media/${item.id}`, request.url).toString()
+            : item.url,
+        }))
         .filter((item) => item !== null),
     }));
 
