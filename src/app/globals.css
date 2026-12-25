@@ -1382,3 +1382,47 @@ button:disabled {
 .productReportSubmit:disabled { opacity:.55; cursor:wait; }
 .productReportStatus { margin:10px 0 0; color:#5f5146; font-size:13px; line-height:1.55; }
 .productReportNote { margin-top:8px; color:#777067; font-size:11px; line-height:1.5; }
+
+
+/* Seller product multi-photo selection */
+.sellerImagePreview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+  margin: 4px 0 12px;
+}
+.sellerImagePreviewItem {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line, #e8e1d8);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.sellerImagePreviewItem img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.sellerImagePreviewItem span {
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.sellerImagePreviewItem button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(25, 25, 25, 0.78);
+}
