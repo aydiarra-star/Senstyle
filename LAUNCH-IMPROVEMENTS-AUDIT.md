@@ -28,6 +28,7 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 
 ### Limites opérationnelles
 - Le panier n'est pas une commande ; aucun checkout, paiement ou service de livraison n'est actif.
+- SENSTYLE fonctionne en libre-service : chaque vendeur organise lui-même la livraison de ses commandes. SENSTYLE ne transporte pas les articles et ne fixe pas de frais ou délais génériques.
 - Les frais/délais de livraison, retours/échanges et conditions commerciales doivent être configurés et confirmés avant affichage comme engagements.
 - Le bouton flottant signalé n'a pas été identifié dans les fichiers de vitrine inspectés ; ne pas déplacer ou supprimer un élément sans preuve.
 - Le libellé « Daim » n'a pas été retrouvé dans le dépôt inspecté.
@@ -61,6 +62,15 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 - Tests manuels 390 px, Safari iOS, Android Chrome, réseau 4G, navigation tactile : non exécutés.
 - Aucun déploiement Preview/Production déclenché par cette branche.
 - Aucune fusion effectuée.
+
+## 6. Livraison en libre-service — règle métier intégrée
+
+- Le vendeur organise et exécute lui-même la livraison de ses commandes.
+- Le client et le vendeur doivent convenir du mode de remise, des frais éventuels et du délai avant toute confirmation de commande.
+- SENSTYLE ne doit pas se présenter comme transporteur, calculer un tarif non configuré ou garantir un délai non confirmé.
+- Les mentions de livraison ont été ajoutées à la vitrine, à la fiche produit, au panier par boutique et à l'espace vendeur.
+- Aucun champ contact vendeur n'a été ajouté : le schéma inspecté ne contient pas de téléphone/WhatsApp public validé. Aucune coordonnée personnelle n'est exposée.
+- Aucun checkout, paiement ou enregistrement de commande n'a été activé.
 
 ## 5. Garde-fous
 
