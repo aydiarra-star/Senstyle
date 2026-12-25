@@ -31,6 +31,7 @@ import { getCartDisplayTotal, groupCartByStore, setCartLineQuantity, removeCartL
 import LiveCatalogue from "@/app/catalogue-preview";
 import SellerAccount from "@/app/seller-account";
 import { navigationCategoryIds, menuCategoryIds } from "@/modules/storefront-navigation";
+import { MARKETPLACE_DELIVERY_NOTICE } from "@/modules/delivery";
 
 const titles = {
   menu: "Toutes les catégories",
@@ -309,7 +310,7 @@ export default function Storefront() {
               {region}, Sénégal <ChevronDown size={13} />
             </button>
             <span>
-              <Truck /> Pilote de livraison à Dakar et sa banlieue
+              <Truck /> Livraison organisée par chaque boutique
             </span>
             <div>
               <button onClick={() => open("vendeur")}>
@@ -567,9 +568,11 @@ export default function Storefront() {
             cartGroups.length ? (
               <section className="cartPanel" aria-label="Contenu du panier">
                 <p className="cartIntro">Votre sélection est enregistrée uniquement sur cet appareil. Les prix et stocks seront revérifiés avant toute commande.</p>
+                <p className="cartDeliveryNotice">{MARKETPLACE_DELIVERY_NOTICE}</p>
                 {cartGroups.map((group) => (
                   <section className="cartStoreGroup" key={group.storeId}>
                     <h3><Store size={17} aria-hidden="true" /> {group.storeName}</h3>
+                    <p className="cartStoreDelivery">Livraison organisée par cette boutique : convenez avec le vendeur des modalités, frais éventuels et délais avant toute commande.</p>
                     {group.lines.map((line) => (
                       <article className="cartLine" key={line.productId + ":" + line.variantId}>
                         <div className="cartLineInfo"><strong>{line.productTitle}</strong><span>{line.variantLabel}</span><b>{formatXof(line.unitPriceXof)}</b></div>
