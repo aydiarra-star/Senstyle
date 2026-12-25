@@ -6,11 +6,12 @@ const migration = await readFile(new URL("../../drizzle/0001_marketplace_catalog
 const sellerMigration = await readFile(new URL("../../drizzle/0002_seller_registration_owner.sql", import.meta.url), "utf8");
 const reportMigration = await readFile(new URL("../../drizzle/0003_product_reports.sql", import.meta.url), "utf8");
 const ownerIndexMigration = await readFile(new URL("../../drizzle/0004_unique_store_owner.sql", import.meta.url), "utf8");
+const auditMigration = await readFile(new URL("../../drizzle/0005_moderation_audit_log.sql", import.meta.url), "utf8");
 const journal = JSON.parse(await readFile(new URL("../../drizzle/meta/_journal.json", import.meta.url), "utf8"));
 const snapshot = JSON.parse(await readFile(new URL("../../drizzle/meta/0001_snapshot.json", import.meta.url), "utf8"));
 
 test("catalog migration is registered after the pilot migration", () => {
-  assert.deepEqual(journal.entries.map((entry) => entry.tag), ["0000_pilote", "0001_marketplace_catalog", "0002_seller_registration_owner", "0003_product_reports", "0004_unique_store_owner"]);
+  assert.deepEqual(journal.entries.map((entry) => entry.tag), ["0000_pilote", "0001_marketplace_catalog", "0002_seller_registration_owner", "0003_product_reports", "0004_unique_store_owner", "0005_moderation_audit_log"]);
   assert.match(sellerMigration, /ADD COLUMN "owner_subject" varchar\(255\)/);
   assert.match(sellerMigration, /CREATE UNIQUE INDEX "pilot_registrations_owner_subject_unique"/);
   assert.equal(snapshot.prevId, "8a3849bc-dfad-4834-a79f-7ec373a7b9d4");
@@ -51,4 +52,15 @@ test("product reports migration stores private, deduplicated moderation reports"
 
 test("each seller can own at most one store at the database level", () => {
   assert.match(ownerIndexMigration, /CREATE UNIQUE INDEX "stores_owner_subject_unique" ON "stores" USING btree \("owner_subject"\)/);
+});
+
+
+test("moderation audit migration records actor decisions and prevents edits or deletion", () => {
+  assert.match(auditMigration, /CREATE TABLE "moderation_audit_log"/);
+  assert.match(auditMigration, /"actor_subject" varchar\(255\) NOT NULL/);
+  assert.match(auditMigration, /"target_id" uuid NOT NULL/);
+  assert.match(auditMigration, /"previous_status" varchar\(32\) NOT NULL/);
+  assert.match(auditMigration, /"next_status" varchar\(32\) NOT NULL/);
+  assert.match(auditMigration, /CREATE TRIGGER "moderation_audit_log_append_only"/);
+  assert.match(auditMigration, /BEFORE UPDATE OR DELETE ON "moderation_audit_log"/);
 });
