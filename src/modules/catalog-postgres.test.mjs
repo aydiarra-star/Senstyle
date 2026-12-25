@@ -3,6 +3,22 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
+async function createDatabase() {
+  const connectionString = process.env.SENSTYLE_TEST_DATABASE_URL;
+  if (!connectionString) {
+    const database = new PGlite();
+    return { database, close: () => database.close(), engine: "PGlite" };
+  }
+  const { Client } = await import("pg");
+  const client = new Client({ connectionString });
+  await client.connect();
+  const database = {
+    query: (sql, params) => client.query(sql, params),
+    exec: (sql) => client.query(sql),
+  };
+  return { database, close: () => client.end(), engine: "PostgreSQL" };
+}
+
 async function applyMigration(database, path) {
   const sql = await readFile(new URL(path, import.meta.url), "utf8");
   for (const statement of sql.split("--> statement-breakpoint").map((part) => part.trim()).filter(Boolean)) {
@@ -11,7 +27,8 @@ async function applyMigration(database, path) {
 }
 
 test("PostgreSQL migrations create a constrained marketplace catalog", async () => {
-  const database = new PGlite();
+  const connection = await createDatabase();
+  const { database } = connection;
   try {
     await applyMigration(database, "../../drizzle/0000_pilote.sql");
     await applyMigration(database, "../../drizzle/0001_marketplace_catalog.sql");
@@ -135,6 +152,6 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
       /products_category_id_catalog_categories_id_fk/,
     );
   } finally {
-    await database.close();
+    await connection.close();
   }
 });
