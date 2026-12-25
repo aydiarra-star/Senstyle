@@ -277,10 +277,9 @@ export default function Storefront() {
         autoFocus={inside}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        aria-label="Recherche"
+        aria-label="Recherche dans les inspirations et catégories"
         placeholder="Rechercher un article, une catégorie..."
-        aria-label={inside ? "Rechercher dans les inspirations et catégories" : "Rechercher dans les inspirations et catégories"}
-      list={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}
+        list={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}
       />
       <datalist id={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}>
         {getSearchSuggestions(query).map((item) => (
