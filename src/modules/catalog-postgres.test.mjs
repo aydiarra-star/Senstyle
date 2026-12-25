@@ -51,7 +51,21 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
       [productId, "BB-001", 25000, 8, 3],
     );
 
-    await database.query(\n      "INSERT INTO product_reports (product_id, reporter_subject, reason, details) VALUES ($1, $2, $3, $4)",\n      [productId, "auth|customer-1", "inappropriate_image", "Image signalée par le client."],\n    );\n    const reports = await database.query("SELECT status, reason FROM product_reports WHERE product_id = $1", [productId]);\n    assert.deepEqual(reports.rows, [{ status: "open", reason: "inappropriate_image" }]);\n    await assert.rejects(\n      database.query(\n        "INSERT INTO product_reports (product_id, reporter_subject, reason) VALUES ($1, $2, $3)",\n        [productId, "auth|customer-1", "counterfeit"],\n      ),\n      /product_reports_product_reporter_unique/,\n    );\n\n    const inventory = await database.query(
+    await database.query(
+      "INSERT INTO product_reports (product_id, reporter_subject, reason, details) VALUES ($1, $2, $3, $4)",
+      [productId, "auth|customer-1", "inappropriate_image", "Image signalée par le client."],
+    );
+    const reports = await database.query("SELECT status, reason FROM product_reports WHERE product_id = $1", [productId]);
+    assert.deepEqual(reports.rows, [{ status: "open", reason: "inappropriate_image" }]);
+    await assert.rejects(
+      database.query(
+        "INSERT INTO product_reports (product_id, reporter_subject, reason) VALUES ($1, $2, $3)",
+        [productId, "auth|customer-1", "counterfeit"],
+      ),
+      /product_reports_product_reporter_unique/,
+    );
+
+    const inventory = await database.query(
       "SELECT price_xof, stock_on_hand - reserved_stock AS available FROM product_variants WHERE product_id = $1",
       [productId],
     );
