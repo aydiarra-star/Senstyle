@@ -6,6 +6,65 @@ import { parseSellerDeliveryInput } from "@/modules/delivery-profile";
 
 export const dynamic = "force-dynamic";
 
+function slugify(value: string) {
+  return value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150);
+}
+
+async function currentSellerStore() {
+  const { data } = await auth.getSession();
+  const user = data?.user;
+  const subject = user?.id;
+  if (!subject || user.emailVerified !== true) return null;
+  const [registration] = await db.select({
+    shop: registrations.shop,
+    region: registrations.region,
+  }).from(registrations).where(and(
+    eq(registrations.ownerSubject, subject),
+    eq(registrations.role, "vendeur"),
+  )).limit(1);
+  if (!registration) return null;
+
+  let [store] = await db.select({
+    id: stores.id,
+    name: stores.name,
+    slug: stores.slug,
+    status: stores.status,
+    region: stores.region,
+  }).from(stores).where(eq(stores.ownerSubject, subject)).limit(1);
+
+  if (!store) {
+    const name = registration.shop?.trim() || "Boutique en examen";
+    const slug = `${slugify(name) || "boutique"}-${crypto.randomUUID().slice(0, 8)}`;
+    const [created] = await db.insert(stores).values({
+      ownerSubject: subject,
+      name,
+      slug,
+      region: registration.region,
+      status: "pending_review",
+    }).onConflictDoNothing({ target: stores.ownerSubject }).returning({
+      id: stores.id,
+      name: stores.name,
+      slug: stores.slug,
+      status: stores.status,
+      region: stores.region,
+    });
+    if (created) {
+      store = created;
+    } else {
+      const [existing] = await db.select({
+        id: stores.id,
+        name: stores.name,
+        slug: stores.slug,
+        status: stores.status,
+        region: stores.region,
+      }).from(stores).where(eq(stores.ownerSubject, subject)).limit(1);
+      if (!existing) throw new Error("store_creation_conflict");
+      store = existing;
+    }
+  }
+  return store;
+}
 
 export async function GET() {
   if (!process.env.DATABASE_URL) return Response.json({ ok: false }, { status: 503 });
