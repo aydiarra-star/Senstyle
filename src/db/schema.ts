@@ -142,3 +142,40 @@ export const productVariants = pgTable(
     check("product_variants_stock_nonnegative", sql`${t.stockOnHand} >= 0 AND ${t.reservedStock} >= 0 AND ${t.reservedStock} <= ${t.stockOnHand}`),
   ],
 );
+
+
+export const productReportReason = pgEnum("product_report_reason", [
+  "inappropriate_image",
+  "counterfeit",
+  "prohibited_item",
+  "misleading_listing",
+  "stolen_content",
+  "other",
+]);
+export const productReportStatus = pgEnum("product_report_status", [
+  "open",
+  "reviewing",
+  "actioned",
+  "dismissed",
+]);
+
+/** Reports are private moderation records; reporter identity is never public. */
+export const productReports = pgTable(
+  "product_reports",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    reporterSubject: varchar("reporter_subject", { length: 255 }).notNull(),
+    reason: productReportReason().notNull(),
+    details: varchar({ length: 1000 }),
+    status: productReportStatus().notNull().default("open"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("product_reports_product_reporter_unique").on(t.productId, t.reporterSubject),
+    index("product_reports_status_created_idx").on(t.status, t.createdAt),
+    index("product_reports_product_status_idx").on(t.productId, t.status),
+    check("product_reports_details_length", sql`${t.details} IS NULL OR length(trim(${t.details})) <= 1000`),
+  ],
+);
