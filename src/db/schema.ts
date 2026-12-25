@@ -50,7 +50,7 @@ export const stores = pgTable(
   },
   (t) => [
     uniqueIndex("stores_slug_unique").on(t.slug),
-    index("stores_owner_subject_idx").on(t.ownerSubject),
+    uniqueIndex("stores_owner_subject_unique").on(t.ownerSubject),
     index("stores_status_region_idx").on(t.status, t.region),
     check("stores_slug_nonempty", sql`length(trim(${t.slug})) > 0`),
     check("stores_name_nonempty", sql`length(trim(${t.name})) > 0`),
