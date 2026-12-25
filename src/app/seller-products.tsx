@@ -15,6 +15,15 @@ type Product = {
   priceXof: number | null;
   stockOnHand: number | null;
 };
+type DeliveryProfile = {
+  deliveryModes: ("seller_delivery" | "pickup" | "meeting_point")[];
+  deliveryZones: string[];
+  feeType: "to_agree" | "free" | "fixed" | "quote";
+  feeAmountXof: number | null;
+  estimatedDelay: string | null;
+  instructions: string | null;
+  isPublic: boolean;
+};
 type Dashboard = {
   store: { id: string; name: string; status: "pending_review" | "active" | "suspended"; region: string };
   items: Product[];
@@ -45,14 +54,24 @@ export default function SellerProducts() {
   const [fileInputKey, setFileInputKey] = useState(0);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [deliveryModes, setDeliveryModes] = useState<DeliveryProfile["deliveryModes"]>(["seller_delivery"]);
+  const [deliveryZones, setDeliveryZones] = useState("");
+  const [deliveryFeeType, setDeliveryFeeType] = useState<DeliveryProfile["feeType"]>("to_agree");
+  const [deliveryFeeAmount, setDeliveryFeeAmount] = useState("");
+  const [deliveryDelay, setDeliveryDelay] = useState("");
+  const [deliveryInstructions, setDeliveryInstructions] = useState("");
+  const [deliveryPublic, setDeliveryPublic] = useState(false);
+  const [deliverySaving, setDeliverySaving] = useState(false);
+  const [deliveryStatus, setDeliveryStatus] = useState("");
 
   useEffect(() => () => previews.forEach(url => URL.revokeObjectURL(url)), [previews]);
 
   const refresh = useCallback(async () => {
     try {
-      const [dashboardResponse, categoryResponse] = await Promise.all([
+      const [dashboardResponse, categoryResponse, deliveryResponse] = await Promise.all([
         fetch("/api/v1/seller/products", { cache: "no-store" }),
         fetch("/api/v1/categories", { cache: "no-store" }),
+        fetch("/api/v1/seller/delivery", { cache: "no-store" }),
       ]);
       if (dashboardResponse.status === 401) { setStatus("Votre session a expiré. Reconnectez-vous."); return; }
       if (!dashboardResponse.ok) { setStatus("Envoyez d’abord votre candidature vendeur pour ouvrir cet espace."); return; }
@@ -60,6 +79,19 @@ export default function SellerProducts() {
       const categoryData = await categoryResponse.json() as { items?: Category[] };
       setDashboard(dashboardData);
       setCategories(categoryData.items ?? []);
+      if (deliveryResponse.ok) {
+        const deliveryData = await deliveryResponse.json() as { profile?: DeliveryProfile | null };
+        const profile = deliveryData.profile;
+        if (profile) {
+          setDeliveryModes(profile.deliveryModes);
+          setDeliveryZones(profile.deliveryZones.join(", "));
+          setDeliveryFeeType(profile.feeType);
+          setDeliveryFeeAmount(profile.feeAmountXof === null ? "" : String(profile.feeAmountXof));
+          setDeliveryDelay(profile.estimatedDelay ?? "");
+          setDeliveryInstructions(profile.instructions ?? "");
+          setDeliveryPublic(profile.isPublic);
+        }
+      }
       const firstCategoryId = categoryData.items?.[0]?.id;
       if (firstCategoryId) setCategoryId(current => current || firstCategoryId);
       setStatus("");
@@ -69,6 +101,44 @@ export default function SellerProducts() {
   }, []);
 
   useEffect(() => { void Promise.resolve().then(refresh); }, [refresh]);
+
+  async function saveDeliveryProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const zones = deliveryZones.split(",").map((zone) => zone.trim()).filter(Boolean);
+    if (!deliveryModes.length) { setDeliveryStatus("Choisissez au moins un mode de remise."); return; }
+    if (deliveryPublic && !zones.length) { setDeliveryStatus("Ajoutez au moins une zone réellement desservie avant de publier ces informations."); return; }
+    const feeAmount = deliveryFeeType === "fixed" ? Number(deliveryFeeAmount) : null;
+    if (deliveryFeeType === "fixed" && (!Number.isSafeInteger(feeAmount) || feeAmount === null || feeAmount <= 0)) {
+      setDeliveryStatus("Saisissez des frais fixes valides en FCFA."); return;
+    }
+    setDeliverySaving(true);
+    setDeliveryStatus("");
+    try {
+      const response = await fetch("/api/v1/seller/delivery", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          deliveryModes, deliveryZones: zones, feeType: deliveryFeeType,
+          feeAmountXof: feeAmount, estimatedDelay: deliveryDelay.trim() || null,
+          instructions: deliveryInstructions.trim() || null, isPublic: deliveryPublic,
+        }),
+      });
+      const result = await response.json() as { ok?: boolean; error?: string };
+      if (!response.ok || !result.ok) {
+        setDeliveryStatus(result.error === "invalid_delivery_profile"
+          ? "Vérifiez les zones, les frais et les informations de livraison."
+          : result.error === "store_suspended"
+            ? "La boutique est suspendue : les réglages ne peuvent pas être modifiés."
+            : "Les informations n’ont pas pu être enregistrées. Réessayez.");
+        return;
+      }
+      setDeliveryStatus(deliveryPublic
+        ? "Profil enregistré et publié sur vos fiches produits."
+        : "Profil enregistré. Il reste privé et n’est pas affiché aux clients.");
+    } catch {
+      setDeliveryStatus("Connexion indisponible. Vos informations n’ont pas été enregistrées.");
+    } finally { setDeliverySaving(false); }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -157,6 +227,56 @@ export default function SellerProducts() {
             : "C’est votre première publication : la boutique doit d’abord être vérifiée. Vos produits seront conservés en attente pendant cet examen."}</p>
       </div>}
       <div className="sellerReviewNotice"><Store size={20} /><p><strong>Livraison en libre-service</strong><br />{SELLER_DELIVERY_GUIDANCE}</p></div>
+      <form className="register sellerDeliveryForm" onSubmit={saveDeliveryProfile}>
+        <h4>Mes conditions de livraison</h4>
+        <p className="authNote">Vous organisez vous-même la livraison. Indiquez uniquement les zones que vous desservez réellement. Les clients conviendront avec vous des modalités avant toute commande.</p>
+        <fieldset>
+          <legend>Modes de remise proposés</legend>
+          {([
+            ["seller_delivery", "Livraison par ma boutique"],
+            ["pickup", "Retrait auprès de ma boutique"],
+            ["meeting_point", "Remise à un point de rendez-vous"],
+          ] as const).map(([value, label]) => (
+            <label className="agree" key={value}>
+              <input type="checkbox" checked={deliveryModes.includes(value)} onChange={(event) => {
+                setDeliveryModes((current) => event.target.checked
+                  ? [...current, value]
+                  : current.filter((mode) => mode !== value));
+              }} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        <label>Zones desservies (séparez les zones par des virgules)
+          <input value={deliveryZones} onChange={(event) => setDeliveryZones(event.target.value)} maxLength={1200} placeholder="Ex. Dakar-Plateau, Médina, Pikine" />
+        </label>
+        <label>Frais de remise / livraison
+          <select value={deliveryFeeType} onChange={(event) => setDeliveryFeeType(event.target.value as DeliveryProfile["feeType"])}>
+            <option value="to_agree">À convenir avec le client</option>
+            <option value="free">Gratuit</option>
+            <option value="fixed">Montant fixe</option>
+            <option value="quote">Sur devis selon la zone</option>
+          </select>
+        </label>
+        {deliveryFeeType === "fixed" && <label>Montant fixe (FCFA)
+          <input type="number" min="1" max="9007199254740991" step="1" inputMode="numeric" required value={deliveryFeeAmount} onChange={(event) => setDeliveryFeeAmount(event.target.value)} />
+        </label>}
+        <label>Délai habituel annoncé (facultatif)
+          <input maxLength={120} value={deliveryDelay} onChange={(event) => setDeliveryDelay(event.target.value)} placeholder="Ex. À confirmer avec le client" />
+        </label>
+        <label>Précisions pour les clients (facultatif)
+          <textarea rows={3} maxLength={500} value={deliveryInstructions} onChange={(event) => setDeliveryInstructions(event.target.value)} placeholder="Précisez les conditions de remise, sans communiquer de données personnelles." />
+        </label>
+        <label className="agree">
+          <input type="checkbox" checked={deliveryPublic} onChange={(event) => setDeliveryPublic(event.target.checked)} />
+          Afficher ces informations sur mes fiches produits publiques
+        </label>
+        <p className="authNote">Vous pouvez enregistrer le profil sans le publier. Aucun contact personnel n’est affiché ici. Les frais fixes et délais publiés doivent être réellement applicables.</p>
+        <button className="primary" type="submit" disabled={deliverySaving || dashboard?.store.status === "suspended"}>
+          {deliverySaving ? "Enregistrement…" : "Enregistrer mes conditions"}
+        </button>
+        {deliveryStatus && <p role="status">{deliveryStatus}</p>}
+      </form>
       <form className="register sellerProductForm" onSubmit={submit}>
         <h4><PackagePlus size={19} /> Ajouter un produit</h4>
         <label>Nom du produit<input required minLength={2} maxLength={180} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex. Ensemble en bazin" /></label>
