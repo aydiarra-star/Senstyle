@@ -77,6 +77,18 @@ export const categories = [
     story:
       "La basket écrue équilibre un pantalon ample ou une longue robe colorée. Une semelle contrastée souligne la silhouette.",
   },
+  {
+    name: "Tenues traditionnelles",
+    tags: ["Boubous", "Grands boubous", "Kaftans", "Bazin", "Thioub", "Broderies", "Tissus"],
+    story:
+      "Les étoffes, les broderies et les coupes de cérémonie célèbrent les savoir-faire et les silhouettes du Sénégal.",
+  },
+  {
+    name: "Beauté",
+    tags: ["Maquillage", "Soins du visage", "Parfums", "Cheveux", "Soins du corps", "Accessoires beauté"],
+    story:
+      "Une sélection dédiée aux rituels de beauté, aux soins et aux accessoires du quotidien.",
+  },
 ];
 export const slides = [
   {
@@ -85,7 +97,7 @@ export const slides = [
     title: "La mode de",
     accent: "toute la famille.",
     cta: "Explorer la collection",
-    ids: [0, 1, 2, 3, 4, 5],
+    ids: [0, 1, 2, 3, 4, 5, 6, 7],
   },
   {
     img: "enfance",
@@ -121,6 +133,11 @@ const aliases: Record<string, string[]> = {
   bebe: ["body", "pyjama", "chausson", "bonnet"],
   homme: ["chemise", "polo", "costume", "boubou"],
   femme: ["robe", "ensemble", "jupe", "top", "voile", "boubou"],
+  traditionnel: ["boubou", "kaftan", "bazin", "thioub", "broderie", "tissu"],
+  tradition: ["boubou", "kaftan", "bazin", "thioub", "broderie"],
+  beaute: ["maquillage", "soin", "parfum", "cheveu", "cosmetique"],
+  maquillage: ["maquillage"],
+  parfum: ["parfum"],
 };
 const broadTerms = new Set(["mode", "vetement", "habit", "shopping", "collection"]);
 function tokens(value: string) {

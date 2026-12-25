@@ -1,0 +1,2 @@
+ALTER TABLE "pilot_registrations" ADD COLUMN "owner_subject" varchar(255);--> statement-breakpoint
+CREATE UNIQUE INDEX "pilot_registrations_owner_subject_unique" ON "pilot_registrations" USING btree ("owner_subject");

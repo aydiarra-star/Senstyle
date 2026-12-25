@@ -9,6 +9,22 @@ on:
 jobs:
   collection-search:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: senstyle_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d senstyle_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SENSTYLE_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/senstyle_ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,4 +32,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - run: npm run lint
       - run: npm run typecheck
+      - run: npm run build
+      - run: DATABASE_URL=postgres://localhost:5432/senstyle_ci npm run db:check

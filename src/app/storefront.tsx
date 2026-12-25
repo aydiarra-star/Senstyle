@@ -25,6 +25,12 @@ import {
 } from "lucide-react";
 import { categories, slides, search } from "@/modules/collection";
 import { regions } from "@/modules/pilot";
+import { getSearchSuggestions, normalizeSearchHistory } from "@/modules/search";
+import { formatXof } from "@/modules/catalogue-view";
+import { getCartDisplayTotal, groupCartByStore, setCartLineQuantity, removeCartLine, validateCartLine, type CartLine } from "@/modules/cart";
+import LiveCatalogue from "@/app/catalogue-preview";
+import SellerAccount from "@/app/seller-account";
+import { navigationCategoryIds, menuCategoryIds } from "@/modules/storefront-navigation";
 
 const titles = {
   menu: "Toutes les catégories",
@@ -33,13 +39,13 @@ const titles = {
   favorites: "Mes favoris",
   bag: "Mon panier",
   client: "Mon compte",
-  vendeur: "Devenir vendeur",
+  vendeur: "Créer un compte vendeur",
   location: "Ma région",
   help: "Centre d’aide",
   privacy: "Confidentialité",
 };
 type Panel = keyof typeof titles | number;
-const image = (i: number) => `/univers-${i}.jpg`;
+const image = (i: number) => i === 6 ? "/univers-6.svg" : i === 7 ? "/univers-7.svg" : `/univers-${i}.jpg`;
 function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Senstyle, accueil">
@@ -47,7 +53,7 @@ function Brand() {
     </Link>
   );
 }
-function Registration({
+function WaitlistRegistration({
   role,
   region,
 }: {
@@ -145,12 +151,19 @@ function Registration({
     </form>
   );
 }
+function Registration({ role, region }: { role: "client" | "vendeur"; region: string }) {
+  if (role === "vendeur") return <SellerAccount region={region} />;
+  return <WaitlistRegistration role="client" region={region} />;
+}
+
 export default function Storefront() {
   const [slide, setSlide] = useState(0),
     [query, setQuery] = useState(""),
     [region, setRegion] = useState("Dakar");
   const [likes, setLikes] = useState<number[]>([]),
-    [history, setHistory] = useState<Panel[]>([]);
+    [history, setHistory] = useState<Panel[]>([]),
+    [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [cartLines, setCartLines] = useState<CartLine[]>([]);
   const drawer = useRef<HTMLDialogElement>(null);
   const panel = history.at(-1),
     current = slides[slide],
@@ -159,8 +172,10 @@ export default function Storefront() {
     try {
       const r = localStorage.getItem("sen-region");
       const saved = JSON.parse(localStorage.getItem("sen-fav") || "[]");
+      const recent = normalizeSearchHistory(JSON.parse(localStorage.getItem("sen-search-history") || "[]"));
       queueMicrotask(() => {
         if (r && regions.includes(r)) setRegion(r);
+        setRecentSearches(recent);
         if (Array.isArray(saved))
           setLikes(
             categories.flatMap((_, i) => (saved.includes(i) ? [i] : [])),
@@ -168,6 +183,26 @@ export default function Storefront() {
       });
     } catch {}
   }, []);
+  useEffect(() => {
+    const loadCart = () => {
+      try {
+        const raw = localStorage.getItem("sen-cart");
+        const parsed: unknown = raw ? JSON.parse(raw) : [];
+        setCartLines(Array.isArray(parsed) ? parsed.filter((entry): entry is CartLine => validateCartLine(entry).length === 0) : []);
+      } catch { setCartLines([]); }
+    };
+    loadCart();
+    window.addEventListener("sen-cart-updated", loadCart);
+    window.addEventListener("storage", loadCart);
+    return () => { window.removeEventListener("sen-cart-updated", loadCart); window.removeEventListener("storage", loadCart); };
+  }, []);
+  function persistCart(next: CartLine[]) {
+    setCartLines(next);
+    try { localStorage.setItem("sen-cart", JSON.stringify(next)); } catch {}
+  }
+  const cartGroups = groupCartByStore(cartLines);
+  const cartCount = cartLines.reduce((total, line) => total + line.quantity, 0);
+  const cartTotal = getCartDisplayTotal(cartLines);
   useEffect(() => {
     const el = drawer.current;
     if (panel !== undefined) {
@@ -190,7 +225,7 @@ export default function Storefront() {
       localStorage.setItem("sen-fav", JSON.stringify(next));
     } catch {}
   }
-  function rows(ids: number[]) {
+  function rows(ids: readonly number[]) {
     return (
       <div className="rows">
         {ids.map((i) => (
@@ -219,8 +254,14 @@ export default function Storefront() {
       </button>
     );
   }
+  function rememberSearch(value: string) {
+    const next = normalizeSearchHistory([value, ...recentSearches]);
+    setRecentSearches(next);
+    try { localStorage.setItem("sen-search-history", JSON.stringify(next)); } catch {}
+  }
   function find(e: FormEvent) {
     e.preventDefault();
+    if (query.trim().length >= 2) rememberSearch(query.trim());
     open("search");
   }
   const searchBox = (inside = false) => (
@@ -238,7 +279,13 @@ export default function Storefront() {
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Recherche"
         placeholder="Rechercher un article, une catégorie..."
+        list={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}
       />
+      <datalist id={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}>
+        {getSearchSuggestions(query).map((item) => (
+          <option key={`${item.category}-${item.label}`} value={item.label} />
+        ))}
+      </datalist>
     </form>
   );
   const join = (
@@ -253,6 +300,7 @@ export default function Storefront() {
   );
   return (
     <>
+      <a className="skipLink" href="#main-content">Aller au contenu principal</a>
       <header>
         <div className="bar">
           <div className="wrap">
@@ -266,7 +314,7 @@ export default function Storefront() {
             <div>
               <button onClick={() => open("vendeur")}>
                 <Store />
-                Devenir vendeur
+                Créer un compte vendeur
               </button>
               <button onClick={() => open("help")}>
                 <CircleHelp />
@@ -298,6 +346,7 @@ export default function Storefront() {
             <button aria-label="Panier" onClick={() => open("bag")}>
               <ShoppingBag />
               <span>Panier</span>
+              {!!cartCount && <b>{cartCount}</b>}
             </button>
           </div>
         </div>
@@ -307,7 +356,7 @@ export default function Storefront() {
               <Menu size={19} />
               Toutes les catégories
             </button>
-            {[0, 1, 2, 3, 5, 4].map((i) => (
+            {navigationCategoryIds.map((i) => (
               <button key={i} onClick={() => open(i)}>
                 {categories[i].name}
               </button>
@@ -324,7 +373,7 @@ export default function Storefront() {
           </div>
         </nav>
       </header>
-      <main>
+      <main id="main-content">
         <section className="hero" aria-label="Campagnes">
           <Image
             key={slide}
@@ -333,7 +382,7 @@ export default function Storefront() {
             alt=""
             fill
             priority
-            unoptimized
+            sizes="100vw"
           />
           <div className="wrap heroInner">
             <div className="copy" aria-live="polite" key={slide}>
@@ -385,7 +434,7 @@ export default function Storefront() {
           <div className="tiles">
             {categories.map((c, i) => (
               <button className="tile" key={c.name} onClick={() => open(i)}>
-                <Image src={image(i)} alt="" fill unoptimized />
+                <Image src={image(i)} alt="" fill sizes="(max-width: 720px) 44vw, (max-width: 900px) 29vw, 15vw" />
                 <span>
                   {c.name}
                   <ArrowUpRight size={19} />
@@ -394,14 +443,15 @@ export default function Storefront() {
             ))}
           </div>
         </section>
+        <LiveCatalogue />
         <section className="wrap promo">
           <div>
-            <div className="eyebrow">Espace vendeur</div>
-            <h2>Votre boutique sur SENSTYLE</h2>
-            <p>Rejoignez les premières boutiques du pilote à Dakar.</p>
+            <div className="eyebrow">Créateurs & boutiques du Sénégal</div>
+            <h2>Les talents d’ici</h2>
+            <p>Vous êtes boutique, styliste ou créateur ? Créez votre compte vendeur, vérifiez votre e-mail, puis déposez votre candidature pour le pilote à Dakar.</p>
           </div>
           <button className="primary" onClick={() => open("vendeur")}>
-            Devenir vendeur <ArrowRight />
+            Créer un compte vendeur <ArrowRight />
           </button>
         </section>
       </main>
@@ -440,7 +490,7 @@ export default function Storefront() {
               <X />
             </button>
           </div>
-          {panel === "menu" && rows([0, 1, 2, 3, 4, 5])}
+          {panel === "menu" && rows(menuCategoryIds)}
           {panel === "collection" && (
             <>
               <p>
@@ -459,6 +509,17 @@ export default function Storefront() {
                   : "Aucun univers trouvé. Essayez « robes » ou « baskets »."}
               </p>
               {results.length ? rows(results) : explore}
+              {!query.trim() && recentSearches.length > 0 && (
+                <section className="searchHistory" aria-label="Recherches récentes">
+                  <div className="heading">
+                    <h3>Recherches récentes</h3>
+                    <button type="button" onClick={() => { setRecentSearches([]); try { localStorage.removeItem("sen-search-history"); } catch {} }}>Effacer</button>
+                  </div>
+                  {recentSearches.map((item) => (
+                    <button className="historyItem" type="button" key={item} onClick={() => setQuery(item)}><Search size={16} />{item}</button>
+                  ))}
+                </section>
+              )}
             </>
           )}
           {typeof panel === "number" && (
@@ -503,15 +564,34 @@ export default function Storefront() {
               </div>
             ))}
           {panel === "bag" && (
-            <div className="empty">
-              <ShoppingBag />
-              <h3>Votre panier est vide</h3>
-              <p>
-                Les achats seront disponibles au lancement du pilote. Pour le
-                moment, explorez la collection.
-              </p>
-              {explore}
-            </div>
+            cartGroups.length ? (
+              <section className="cartPanel" aria-label="Contenu du panier">
+                <p className="cartIntro">Votre sélection est enregistrée uniquement sur cet appareil. Les prix et stocks seront revérifiés avant toute commande.</p>
+                {cartGroups.map((group) => (
+                  <section className="cartStoreGroup" key={group.storeId}>
+                    <h3><Store size={17} aria-hidden="true" /> {group.storeName}</h3>
+                    {group.lines.map((line) => (
+                      <article className="cartLine" key={line.productId + ":" + line.variantId}>
+                        <div className="cartLineInfo"><strong>{line.productTitle}</strong><span>{line.variantLabel}</span><b>{formatXof(line.unitPriceXof)}</b></div>
+                        <label className="cartQuantity">Quantité
+                          <select value={line.quantity} aria-label={`Quantité de ${line.productTitle}`} onChange={(event) => persistCart(setCartLineQuantity(cartLines, line.productId, line.variantId, Number(event.target.value)))}>
+                            {Array.from({ length: 10 }, (_, index) => index + 1).map((quantity) => <option key={quantity} value={quantity}>{quantity}</option>)}
+                          </select>
+                        </label>
+                        <button className="cartRemove" type="button" onClick={() => persistCart(removeCartLine(cartLines, line.productId, line.variantId))}>Supprimer</button>
+                        <span className="cartLineTotal">{formatXof(line.unitPriceXof * line.quantity)}</span>
+                      </article>
+                    ))}
+                    <p className="cartSubtotal">Sous-total indicatif · {formatXof(group.subtotalXof)}</p>
+                  </section>
+                ))}
+                <div className="cartGrandTotal"><span>Total indicatif</span><strong>{cartTotal === null ? "Total trop élevé pour être calculé" : formatXof(cartTotal)}</strong></div>
+                <p className="cartDisclaimer">Aucune commande n’est créée et aucun paiement n’est possible pour le moment.</p>
+                <button className="cartClear" type="button" onClick={() => persistCart([])}>Vider le panier</button>
+              </section>
+            ) : (
+              <div className="empty"><ShoppingBag /><h3>Votre panier est vide</h3><p>Ajoutez une variante depuis une fiche produit. Votre sélection restera sur cet appareil.</p>{explore}</div>
+            )
           )}
           {(panel === "client" || panel === "vendeur") && (
             <Registration key={panel} role={panel} region={region} />
@@ -553,11 +633,15 @@ export default function Storefront() {
                 ],
                 [
                   "Comment proposer ma boutique ?",
-                  "Utilisez « Devenir vendeur » pour déposer votre candidature. Cette démarche est gratuite et ne garantit pas la validation de votre boutique.",
+                  "Créez d’abord un compte vendeur et vérifiez votre adresse e-mail. Une fois connecté, vous pourrez déposer votre candidature. Chaque boutique est examinée avant validation et publication.",
                 ],
                 [
                   "Comment retrouver mes favoris ?",
                   "Les univers marqués d’un cœur sont conservés uniquement dans ce navigateur. Cliquez à nouveau sur le cœur pour les retirer.",
+                ],
+                [
+                  "Où sont conservées mes recherches ?",
+                  "Les six dernières recherches sont conservées localement dans ce navigateur. Vous pouvez les effacer depuis le panneau Recherche ; elles ne sont pas envoyées au serveur.",
                 ],
               ].map(([q, a]) => (
                 <details key={q}>
@@ -575,8 +659,7 @@ export default function Storefront() {
             <>
               <h3>Avant-première SENSTYLE</h3>
               <p>
-                La région et les favoris restent dans ce navigateur. Vous pouvez
-                les effacer en supprimant les données du site.
+                La région, les favoris d’univers et l’historique de recherche restent dans ce navigateur. Vous pouvez effacer l’historique depuis le panneau Recherche ou supprimer les données du site.
               </p>
               <p>
                 Si vous vous préinscrivez, votre e-mail, votre région, votre

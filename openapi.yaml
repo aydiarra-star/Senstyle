@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SENSTYLE — Préouverture
-  version: 1.0.0
+  version: 1.1.0
 paths:
   /api/health:
     get:
@@ -35,3 +35,51 @@ paths:
         '422': {description: Données invalides}
         '429': {description: Plafond de requêtes atteint}
         '503': {description: Service indisponible}
+  /api/v1/categories:
+    get:
+      summary: Liste des catégories actives du catalogue public
+      responses:
+        '200':
+          description: Catégories actives triées selon leur ordre éditorial
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, items]
+                properties:
+                  ok: {type: boolean, const: true}
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, slug, sortOrder]
+                      properties:
+                        id: {type: string}
+                        name: {type: string}
+                        slug: {type: string}
+                        parentId: {type: [string, 'null']}
+                        sortOrder: {type: integer}
+        '503': {description: Catalogue indisponible}
+  /api/v1/catalogue:
+    get:
+      summary: Recherche et pagination des produits publics en stock
+      parameters:
+        - {name: q, in: query, schema: {type: string, maxLength: 80}}
+        - {name: category, in: query, schema: {type: string, maxLength: 64}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 10000, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 24}}
+      responses:
+        '200': {description: Produits publiés des boutiques actives avec variantes en stock}
+        '400': {description: Paramètres invalides}
+        '503': {description: Catalogue indisponible}
+  /api/v1/catalogue/{storeSlug}/{productSlug}:
+    get:
+      summary: Détail public d'un produit publié
+      parameters:
+        - {name: storeSlug, in: path, required: true, schema: {type: string}}
+        - {name: productSlug, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Produit, variantes en stock et médias HTTPS}
+        '400': {description: Slug invalide}
+        '404': {description: Produit non visible ou introuvable}
+        '503': {description: Catalogue indisponible}
