@@ -182,3 +182,30 @@ Le déploiement Vercel Preview correspondant est `READY` et la page d'accueil r�
 - La migration catalogue n'a pas été exécutée sur une base de staging ou de production. Aucune migration de production n'est autorisée par ce lot.
 - La PR #4 reste non fusionnée jusqu'à la validation visuelle multi-résolution et à la validation d'une base de staging.
 
+
+---
+
+## 12. Rectification et état de validation — 25 décembre 2026
+
+Cette section prévaut sur les descriptions plus anciennes de ce document lorsque celles-ci se contredisent.
+
+### Règle de publication actuellement implémentée
+- Tout produit créé par un vendeur démarre en `pending_review`, même si sa boutique est déjà active.
+- Une publication exige une décision administrative distincte ; une boutique en attente ou suspendue ne rend aucun produit visible.
+- Le test `src/modules/product-publication.test.mjs` vérifie les trois statuts de boutique, mais il teste le module métier seul : il ne simule pas encore l'API vendeur, la session Neon Auth, le stockage Blob et l'écriture PostgreSQL ensemble.
+
+### Validation automatisée
+- Commit contrôlé : `1fa5fea4130083a1647e0f501e5b69a6225c62c0`.
+- Tests, ESLint, TypeScript, build Next.js et `drizzle-kit check` : succès dans l'exécution CI observée.
+- Preview du projet Vercel principal `senstyle` : `READY` sur ce commit.
+- La PR #4 reste ouverte en brouillon et non fusionnée.
+
+### Contrôles encore nécessaires
+- Parcours réel sur iPhone Safari : authentification vendeur, sélection photo, upload Blob, création du produit, puis vérification qu'il reste en attente.
+- Vérifier le refus d'accès aux photos privées pour un compte non administrateur et l'isolation des boutiques entre deux vendeurs.
+- Tester les décisions d'administration avec les permissions réelles, et vérifier les transitions en base.
+- Construire un journal d'audit administratif durable ; il n'existe pas encore.
+- Ne pas activer paiement, commande ou livraison : ces fonctions ne sont pas opérationnelles.
+
+### Observation de schéma à traiter avant ouverture vendeur à plus grande échelle
+L'index `stores_owner_subject_idx` n'est pas unique alors que le parcours de récupération de boutique recherche une boutique par `owner_subject` et peut en créer une si elle n'existe pas. L'audit de la Preview du 25 décembre ne trouve aucun propriétaire avec plusieurs boutiques, mais cela ne protège pas contre deux créations concurrentes. Ajouter une contrainte unique additive et traiter proprement le conflit de création avant d'élargir l'accès vendeur. Aucune migration de base n'a été appliquée pour cette observation.
