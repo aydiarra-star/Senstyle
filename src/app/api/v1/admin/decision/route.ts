@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { productReports, products, stores } from "@/db/schema";
 import { getSenstyleAdmin } from "@/lib/auth/admin";
@@ -42,13 +42,18 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, message: decision === "publish" ? "Produit publié." : "Produit refusé et archivé." }, { headers: { "Cache-Control": "no-store" } });
   }
   if (targetType === "report" && (decision === "actioned" || decision === "dismissed")) {
-    const [report] = await db.select({ id: productReports.id }).from(productReports).where(and(
+    const [report] = await db.select({ id: productReports.id, productId: productReports.productId }).from(productReports).where(and(
       eq(productReports.id, targetId),
-      eq(productReports.status, "open"),
+      inArray(productReports.status, ["open", "reviewing"]),
     )).limit(1);
     if (!report) return fail(404, "open_report_not_found");
-    await db.update(productReports).set({ status: decision, reviewedAt: new Date() }).where(eq(productReports.id, targetId));
-    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+    await db.transaction(async (tx) => {
+      if (decision === "actioned") {
+        await tx.update(products).set({ status: "archived", publishedAt: null, updatedAt: new Date() }).where(eq(products.id, report.productId));
+      }
+      await tx.update(productReports).set({ status: decision, reviewedAt: new Date() }).where(eq(productReports.id, targetId));
+    });
+    return Response.json({ ok: true, message: decision === "actioned" ? "Produit retiré du catalogue et signalement traité." : "Signalement classé sans suite." }, { headers: { "Cache-Control": "no-store" } });
   }
   return fail(422, "unsupported_decision");
 }
