@@ -70,12 +70,17 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 - Le client et le vendeur doivent convenir du mode de remise, des frais éventuels et du délai avant toute confirmation de commande.
 - SENSTYLE ne doit pas se présenter comme transporteur, calculer un tarif non configuré ou garantir un délai non confirmé.
 - Les mentions de livraison ont été ajoutées à la vitrine, à la fiche produit, au panier par boutique et à l'espace vendeur.
+- Un profil vendeur configurable a été préparé : modes de remise (livraison par la boutique, retrait, point de rendez-vous), zones desservies, politique de frais (à convenir, gratuit, fixe ou sur devis), délai indicatif, consignes et publication facultative.
+- Les fiches produit publiques affichent uniquement les profils explicitement publiés par la boutique ; sans profil public, les conditions restent à convenir. Aucun contact personnel n'est ajouté.
 - Aucun champ contact vendeur n'a été ajouté : le schéma inspecté ne contient pas de téléphone/WhatsApp public validé. Aucune coordonnée personnelle n'est exposée.
 - Aucun checkout, paiement ou enregistrement de commande n'a été activé.
+- Migration `0006_store_delivery_profiles.sql` créée et inscrite au journal Drizzle ; elle n'est pas appliquée à Neon Preview ni à Production. Le parcours vendeur de lecture/écriture nécessite cette migration pour être pleinement actif.
+- La route publique conserve l'affichage du produit si la table de profil n'existe pas encore ; elle affiche alors le message générique de conditions à convenir.
+- Tests unitaires ajoutés pour la validation du profil vendeur et du profil public. CI du nouveau commit à attendre.
 
-## 6. Étape métier suivante — profil de livraison par boutique
+## 7. Étape métier suivante — commandes sans checkout prématuré
 
-Avant d'activer une commande, prévoir un profil vendeur contrôlé : modes de remise proposés, zones réellement desservies, frais (montant fixe, devis ou gratuité explicitement définie), délai annoncé, consignes et contact public facultatif avec consentement du vendeur. Les données doivent être validées et affichées clairement au client avant confirmation. Cela implique une évolution du schéma et de l'API ; aucune migration ne sera appliquée sans autorisation explicite distincte.
+Une fois le profil de livraison testé et la migration Preview approuvée, concevoir une demande de commande distincte du panier : vérification des stocks/prix côté serveur, récapitulatif par vendeur, acceptation explicite du client, confirmation vendeur, statut et historique. Ne pas appeler cela une commande confirmée avant acceptation du vendeur. Aucun paiement ne doit être simulé. Le canal de contact ne sera ajouté qu'après validation du contact public et consentement du vendeur.
 
 ## 5. Garde-fous
 
