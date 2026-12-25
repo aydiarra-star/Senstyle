@@ -152,6 +152,7 @@ export async function POST(request: Request) {
   try {
     const store = await currentSeller();
     if (!store) return fail(403, "seller_application_required");
+    if (store.status === "suspended") return fail(403, "store_suspended");
     if (!input.imagePath.startsWith(`seller-products/${store.id}/`)) return fail(422, "invalid_product_image");
     const image = await get(input.imagePath, { access: "private" });
     if (!image || image.statusCode !== 200 || !["image/jpeg", "image/png", "image/webp"].includes(image.blob.contentType) || image.blob.size > 5 * 1024 * 1024) {
@@ -166,6 +167,7 @@ export async function POST(request: Request) {
     if (!category) return fail(422, "invalid_category");
 
     const productSlug = `${slugify(input.title) || "article"}-${crypto.randomUUID().slice(0, 8)}`;
+    const productStatus = store.status === "active" ? "published" : "pending_review";
     const created = await db.transaction(async (tx) => {
       const [product] = await tx.insert(products).values({
         storeId: store.id,
@@ -173,7 +175,8 @@ export async function POST(request: Request) {
         title: input.title,
         slug: productSlug,
         description: input.description,
-        status: "pending_review",
+        status: productStatus,
+        publishedAt: productStatus === "published" ? new Date() : null,
       }).returning({ id: products.id, title: products.title, status: products.status });
       await tx.insert(productMedia).values({
         productId: product.id,
@@ -194,7 +197,9 @@ export async function POST(request: Request) {
     return Response.json({
       ok: true,
       item: created,
-      message: "Produit transmis pour examen. Il ne sera pas visible publiquement avant validation de la boutique et du produit.",
+      message: productStatus === "published"
+        ? "Produit publié. Il est maintenant visible dans le catalogue SENSTYLE."
+        : "Produit enregistré. Il sera publié automatiquement dès que votre boutique sera approuvée.",
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {
     return fail(503, "product_creation_failed");
