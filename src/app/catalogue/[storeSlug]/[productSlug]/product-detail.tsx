@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronRight, Store, ShoppingBag } from "lucide-react";
+import { ChevronRight, Store, ShoppingBag, Flag } from "lucide-react";
 import { addCartLine, type CartLine, validateCartLine } from "@/modules/cart";
 import {
   formatXof,
@@ -24,6 +24,11 @@ export default function ProductDetail({
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
   const [cartMessage, setCartMessage] = useState("");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("inappropriate_image");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportStatus, setReportStatus] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
