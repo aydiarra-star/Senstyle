@@ -179,3 +179,30 @@ export const productReports = pgTable(
     check("product_reports_details_length", sql`${t.details} IS NULL OR length(trim(${t.details})) <= 1000`),
   ],
 );
+
+
+/** Immutable record of each successful administrator moderation decision. */
+export const moderationAuditLog = pgTable(
+  "moderation_audit_log",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    actorSubject: varchar("actor_subject", { length: 255 }).notNull(),
+    actorEmail: varchar("actor_email", { length: 254 }).notNull(),
+    targetType: varchar("target_type", { length: 20 }).notNull(),
+    targetId: uuid("target_id").notNull(),
+    relatedTargetId: uuid("related_target_id"),
+    decision: varchar({ length: 24 }).notNull(),
+    previousStatus: varchar("previous_status", { length: 32 }).notNull(),
+    nextStatus: varchar("next_status", { length: 32 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("moderation_audit_target_created_idx").on(t.targetType, t.targetId, t.createdAt),
+    index("moderation_audit_actor_created_idx").on(t.actorSubject, t.createdAt),
+    check("moderation_audit_actor_subject_nonempty", sql`length(trim(${t.actorSubject})) > 0`),
+    check("moderation_audit_actor_email_nonempty", sql`length(trim(${t.actorEmail})) > 0`),
+    check("moderation_audit_target_type_valid", sql`${t.targetType} IN ('store', 'product', 'report')`),
+    check("moderation_audit_decision_valid", sql`${t.decision} IN ('approve', 'reject', 'publish', 'actioned', 'dismissed')`),
+    check("moderation_audit_status_nonempty", sql`length(trim(${t.previousStatus})) > 0 AND length(trim(${t.nextStatus})) > 0`),
+  ],
+);
