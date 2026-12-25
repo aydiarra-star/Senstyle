@@ -56,8 +56,9 @@ function parseProduct(value: unknown): ProductInput | null {
 
 async function currentSeller() {
   const { data } = await auth.getSession();
-  const subject = data?.user?.id;
-  if (!subject) return null;
+  const user = data?.user;
+  const subject = user?.id;
+  if (!subject || user.emailVerified !== true) return null;
   const [registration] = await db.select({
     shop: registrations.shop,
     region: registrations.region,
@@ -126,6 +127,8 @@ export async function POST(request: Request) {
   const fail = (status: number, error: string) => Response.json({ ok: false, error }, { status });
   if (!process.env.DATABASE_URL) return fail(503, "database_unavailable");
   if (request.headers.get("sec-fetch-site") === "cross-site") return fail(403, "cross_site_request");
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return fail(403, "invalid_origin");
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return fail(415, "json_required");
   let raw: unknown;
   try {
