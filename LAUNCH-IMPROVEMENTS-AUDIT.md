@@ -99,3 +99,20 @@ Après validation du profil de livraison et des parcours vendeurs, concevoir une
 - Ne pas changer les clés localStorage, URL existantes ou données vendeur sans migration/compatibilité explicite.
 - Toute migration distante nécessite une autorisation distincte ; Production reste hors périmètre.
 - Ne pas fusionner la PR #5 et ne pas déployer en Production sans autorisation explicite.
+
+
+## 8. Addendum de contrôle — 25 décembre 2026 (HEAD c9119f5)
+
+Ce complément remplace toute interprétation antérieure de l'état du HEAD et des déploiements :
+
+- HEAD contrôlé avant ce complément : `c9119f5b1052219e3f1ff6b82ae7fb52a843df78`.
+- PR #5 : ouverte, en brouillon, non fusionnée ; branche de base `arena/lot-02-marketplace-foundations`. Aucun avis de revue ni fil de revue GitHub n'est enregistré au dernier contrôle.
+- GitHub Actions, exécution #314 (`51830011439`), sur le HEAD exact `c9119f5` : succès. Le job `collection-search` a terminé avec succès les étapes installation, `npm test`, lint, TypeScript, build Next.js et `drizzle-kit check`.
+- Les deux statuts Vercel attachés au HEAD sont en échec : la limite de déploiements quotidiens gratuits (`api-deployments-free-per-day`) a empêché la création des déploiements. Aucun déploiement Vercel n'est enregistré pour le SHA `c9119f5`.
+- Le déploiement Preview READY contrôlé séparément est `dpl_E4sRzvtzxtAvPuNRTUWGVy2vPfB9`, URL `https://senstyle-git-feature-senstyle-launch-improvements-diarra6.vercel.app`, commit `3b288d46478bd622f9e6d9a0c991c58e0d58f379`. Il ne correspond PAS au HEAD actuel ; il ne valide donc pas les modifications ultérieures du logo/app icon et du clic de rechargement du logo d'accueil.
+- La tentative de création d'un Preview exact pour `c9119f5` via l'intégration Vercel a également été refusée avec HTTP 403 (autorisation insuffisante). Aucune permission n'a été modifiée et aucun contournement de sécurité n'a été tenté.
+- La revue de code ciblée des routes vendeur et fiche produit confirme les contrôles de session/email vérifié, validation stricte du profil, protection cross-site/origin, limite de corps JSON, filtrage de boutique suspendue, et publication des informations de livraison uniquement pour un profil explicitement public. Ces constats statiques ne remplacent pas un test de bout en bout authentifié.
+- Tests authentifiés vendeur et administrateur Preview, tests manuels Safari iOS / Android Chrome / petit écran / réseau mobile : toujours non exécutés. Ils restent bloquants pour une validation complète de lancement.
+- La PR reste en brouillon et non fusionnée. Aucun déploiement Production, aucune migration Production et aucune modification du logo d'en-tête n'ont été effectués.
+
+**Décision :** CI code vert, mais validation de livraison incomplète. Ne pas fusionner tant qu'un Preview correspondant au HEAD n'est pas disponible et que les parcours authentifiés et tests mobiles requis n'ont pas été validés.
