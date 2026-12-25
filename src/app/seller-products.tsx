@@ -3,6 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Clock3, PackagePlus, RefreshCw, Store, X } from "lucide-react";
+import { SELLER_DELIVERY_GUIDANCE } from "@/modules/delivery";
 
 type Category = { id: string; name: string };
 type Product = {
@@ -155,6 +156,7 @@ export default function SellerProducts() {
             ? "Votre boutique est suspendue. La publication de nouveaux produits est désactivée."
             : "C’est votre première publication : la boutique doit d’abord être vérifiée. Vos produits seront conservés en attente pendant cet examen."}</p>
       </div>}
+      <div className="sellerReviewNotice"><Store size={20} /><p><strong>Livraison en libre-service</strong><br />{SELLER_DELIVERY_GUIDANCE}</p></div>
       <form className="register sellerProductForm" onSubmit={submit}>
         <h4><PackagePlus size={19} /> Ajouter un produit</h4>
         <label>Nom du produit<input required minLength={2} maxLength={180} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex. Ensemble en bazin" /></label>
