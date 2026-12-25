@@ -9,8 +9,10 @@ export async function POST(request: Request) {
   const fail = (status: number, error: string) => Response.json({ ok: false, error }, { status, headers: { "Cache-Control": "no-store" } });
   if (request.headers.get("sec-fetch-site") === "cross-site") return fail(403, "cross_site_request");
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return fail(403, "invalid_origin");
+  if (!origin || origin !== new URL(request.url).origin) return fail(403, "invalid_origin");
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return fail(415, "json_required");
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (contentLength > 2048) return fail(413, "body_too_large");
   const admin = await getSenstyleAdmin();
   if (!admin) return fail(403, "admin_required");
 
