@@ -74,6 +74,10 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
       /moderation_audit_log_is_append_only/,
     );
     await assert.rejects(
+      database.exec("TRUNCATE moderation_audit_log"),
+      /moderation_audit_log_is_append_only/,
+    );
+    await assert.rejects(
       database.query(
         "INSERT INTO moderation_audit_log (actor_subject, actor_email, target_type, target_id, decision, previous_status, next_status) VALUES ($1, $2, $3, $4, $5, $6, $7)",
         ["auth|admin-2", "admin2@example.test", "unknown", productId, "approve", "pending_review", "active"],
