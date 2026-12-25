@@ -36,6 +36,13 @@
       "when": 1798193340000,
       "tag": "0004_unique_store_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798194000000,
+      "tag": "0005_moderation_audit_log",
+      "breakpoints": true
     }
   ]
 }
