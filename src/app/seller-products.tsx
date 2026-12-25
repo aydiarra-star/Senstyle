@@ -38,7 +38,6 @@ export default function SellerProducts() {
   const [imageAlt, setImageAlt] = useState("");
 
   const refresh = useCallback(async () => {
-    setLoading(true);
     try {
       const [dashboardResponse, categoryResponse] = await Promise.all([
         fetch("/api/v1/seller/products", { cache: "no-store" }),
@@ -50,12 +49,12 @@ export default function SellerProducts() {
       const categoryData = await categoryResponse.json() as { items?: Category[] };
       setDashboard(dashboardData);
       setCategories(categoryData.items ?? []);
-      if (!categoryId && categoryData.items?.length) setCategoryId(categoryData.items[0].id);
+      if (categoryData.items?.length) setCategoryId(current => current || categoryData.items![0].id);
       setStatus("");
     } catch {
       setStatus("Impossible de charger votre espace vendeur. Réessayez.");
     } finally { setLoading(false); }
-  }, [categoryId]);
+  }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
