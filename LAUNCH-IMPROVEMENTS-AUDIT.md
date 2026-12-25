@@ -58,12 +58,13 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 ## 4. Tests et preuves
 
 - Inspection du dépôt, routes, composants, modules panier/recherche, configuration de build et workflow CI : effectuée.
-- CI sur la branche dédiée : déclenchée ; résultat à compléter après exécution.
+- CI sur le commit `5eeca2c` : workflow GitHub Actions #251 en cours au dernier contrôle (initialisation du conteneur PostgreSQL ; tests non encore exécutés).
+- Contrôles Vercel du commit : échec signalé par Vercel avec `build-rate-limit` (limite de build du compte), distinct d'un échec de compilation applicative.
 - Tests manuels 390 px, Safari iOS, Android Chrome, réseau 4G, navigation tactile : non exécutés.
 - Aucun déploiement Preview/Production déclenché par cette branche.
 - Aucune fusion effectuée.
 
-## 6. Livraison en libre-service — règle métier intégrée
+## 5. Livraison en libre-service — règle métier intégrée
 
 - Le vendeur organise et exécute lui-même la livraison de ses commandes.
 - Le client et le vendeur doivent convenir du mode de remise, des frais éventuels et du délai avant toute confirmation de commande.
@@ -71,6 +72,10 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 - Les mentions de livraison ont été ajoutées à la vitrine, à la fiche produit, au panier par boutique et à l'espace vendeur.
 - Aucun champ contact vendeur n'a été ajouté : le schéma inspecté ne contient pas de téléphone/WhatsApp public validé. Aucune coordonnée personnelle n'est exposée.
 - Aucun checkout, paiement ou enregistrement de commande n'a été activé.
+
+## 6. Étape métier suivante — profil de livraison par boutique
+
+Avant d'activer une commande, prévoir un profil vendeur contrôlé : modes de remise proposés, zones réellement desservies, frais (montant fixe, devis ou gratuité explicitement définie), délai annoncé, consignes et contact public facultatif avec consentement du vendeur. Les données doivent être validées et affichées clairement au client avant confirmation. Cela implique une évolution du schéma et de l'API ; aucune migration ne sera appliquée sans autorisation explicite distincte.
 
 ## 5. Garde-fous
 
