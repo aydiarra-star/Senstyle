@@ -12,9 +12,7 @@ CREATE TABLE "store_delivery_profiles" (
   CONSTRAINT "store_delivery_modes_valid" CHECK (cardinality("delivery_modes") BETWEEN 1 AND 3 AND "delivery_modes" <@ ARRAY['seller_delivery','pickup','meeting_point']::varchar[]),
   CONSTRAINT "store_delivery_zones_valid" CHECK (cardinality("delivery_zones") <= 20 AND array_position("delivery_zones", '') IS NULL),
   CONSTRAINT "store_delivery_fee_type_valid" CHECK ("fee_type" IN ('to_agree','free','fixed','quote')),
-  CONSTRAINT "store_delivery_fee_amount_valid" CHECK (("fee_type" = 'fixed' AND "fee_amount_xof" > 0 AND "fee_amount_xof" <= 9007199254740991) OR ("fee_type" <> 'fixed' AND "fee_amount_xof" IS NULL)),
+  CONSTRAINT "store_delivery_fee_amount_valid" CHECK (("fee_type" = 'fixed' AND "fee_amount_xof" IS NOT NULL AND "fee_amount_xof" > 0 AND "fee_amount_xof" <= 9007199254740991) OR ("fee_type" <> 'fixed' AND "fee_amount_xof" IS NULL)),
   CONSTRAINT "store_delivery_delay_length" CHECK ("estimated_delay" IS NULL OR length(trim("estimated_delay")) BETWEEN 2 AND 120),
   CONSTRAINT "store_delivery_instructions_length" CHECK ("instructions" IS NULL OR length(trim("instructions")) <= 500)
 );
---> statement-breakpoint
-CREATE INDEX "store_delivery_profiles_public_idx" ON "store_delivery_profiles" USING btree ("is_public", "updated_at");
