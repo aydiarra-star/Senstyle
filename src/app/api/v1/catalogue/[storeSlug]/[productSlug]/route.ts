@@ -6,6 +6,7 @@ import {
   products,
   productVariants,
   stores,
+  storeDeliveryProfiles,
 } from "@/db/schema";
 import {
   isValidPublicSlug,
@@ -73,6 +74,18 @@ export async function GET(request: Request, { params }: RouteContext) {
       );
     }
 
+    const [delivery] = await db.select({
+      deliveryModes: storeDeliveryProfiles.deliveryModes,
+      deliveryZones: storeDeliveryProfiles.deliveryZones,
+      feeType: storeDeliveryProfiles.feeType,
+      feeAmountXof: storeDeliveryProfiles.feeAmountXof,
+      estimatedDelay: storeDeliveryProfiles.estimatedDelay,
+      instructions: storeDeliveryProfiles.instructions,
+    }).from(storeDeliveryProfiles).where(and(
+      eq(storeDeliveryProfiles.storeId, product.storeId),
+      eq(storeDeliveryProfiles.isPublic, true),
+    )).limit(1);
+
     const [variants, media] = await Promise.all([
       db.select({
         id: productVariants.id,
@@ -100,6 +113,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         ok: true,
         item: {
           id: product.id,
+          delivery: delivery ?? null,
           title: product.title,
           slug: product.slug,
           description: product.description,
