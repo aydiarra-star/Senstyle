@@ -16,6 +16,8 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
     await applyMigration(database, "../../drizzle/0000_pilote.sql");
     await applyMigration(database, "../../drizzle/0001_marketplace_catalog.sql");
     await applyMigration(database, "../../drizzle/0003_product_reports.sql");
+    await applyMigration(database, "../../drizzle/0004_unique_store_owner.sql");
+    await applyMigration(database, "../../drizzle/0005_moderation_audit_log.sql");
 
     const categories = await database.query("SELECT id, name FROM catalog_categories ORDER BY sort_order");
     assert.deepEqual(categories.rows.map((row) => row.id), [
@@ -57,6 +59,27 @@ test("PostgreSQL migrations create a constrained marketplace catalog", async () 
     );
     const reports = await database.query("SELECT status, reason FROM product_reports WHERE product_id = $1", [productId]);
     assert.deepEqual(reports.rows, [{ status: "open", reason: "inappropriate_image" }]);
+
+    const audit = await database.query(
+      "INSERT INTO moderation_audit_log (actor_subject, actor_email, target_type, target_id, related_target_id, decision, previous_status, next_status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
+      ["auth|admin-1", "admin@example.test", "report", reports.rows[0] ? (await database.query("SELECT id FROM product_reports WHERE product_id = $1", [productId])).rows[0].id : productId, productId, "actioned", "open", "actioned"],
+    );
+    assert.equal(audit.rows.length, 1);
+    await assert.rejects(
+      database.query("UPDATE moderation_audit_log SET decision = 'dismissed' WHERE id = $1", [audit.rows[0].id]),
+      /moderation_audit_log_is_append_only/,
+    );
+    await assert.rejects(
+      database.query("DELETE FROM moderation_audit_log WHERE id = $1", [audit.rows[0].id]),
+      /moderation_audit_log_is_append_only/,
+    );
+    await assert.rejects(
+      database.query(
+        "INSERT INTO moderation_audit_log (actor_subject, actor_email, target_type, target_id, decision, previous_status, next_status) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        ["auth|admin-2", "admin2@example.test", "unknown", productId, "approve", "pending_review", "active"],
+      ),
+      /moderation_audit_target_type_valid/,
+    );
     await assert.rejects(
       database.query(
         "INSERT INTO product_reports (product_id, reporter_subject, reason) VALUES ($1, $2, $3)",
