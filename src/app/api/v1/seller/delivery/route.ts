@@ -56,7 +56,7 @@ function parseDeliveryInput(value: unknown): DeliveryInput | null {
     typeof data.instructions === "string" ? data.instructions.trim() : "";
   if (estimatedDelay !== null && (estimatedDelay.length < 2 || estimatedDelay.length > 120)) return null;
   if (instructions !== null && instructions.length > 500) return null;
-  if (typeof data.isPublic !== "boolean") return null;
+  if (typeof data.isPublic !== "boolean" || (data.isPublic && data.deliveryZones.length === 0)) return null;
   return {
     deliveryModes: data.deliveryModes as DeliveryInput["deliveryModes"],
     deliveryZones: data.deliveryZones.map((zone) => (zone as string).trim()),
