@@ -92,6 +92,11 @@ export default function SellerProducts() {
           setDeliveryInstructions(profile.instructions ?? "");
           setDeliveryPublic(profile.isPublic);
         }
+      } else {
+        const deliveryError = await deliveryResponse.json().catch(() => null) as { error?: string } | null;
+        if (deliveryError?.error === "delivery_profile_migration_pending") {
+          setDeliveryStatus("Les réglages de livraison sont préparés. Leur enregistrement sera activé après la migration de la base de préproduction.");
+        }
       }
       const firstCategoryId = categoryData.items?.[0]?.id;
       if (firstCategoryId) setCategoryId(current => current || firstCategoryId);
@@ -126,8 +131,10 @@ export default function SellerProducts() {
       });
       const result = await response.json() as { ok?: boolean; error?: string };
       if (!response.ok || !result.ok) {
-        setDeliveryStatus(result.error === "invalid_delivery_profile"
-          ? "Vérifiez les zones, les frais et les informations de livraison."
+        setDeliveryStatus(result.error === "delivery_profile_migration_pending"
+          ? "Les réglages de livraison attendent encore l'activation de la table en préproduction. Aucune information n'a été enregistrée."
+          : result.error === "invalid_delivery_profile"
+            ? "Vérifiez les zones, les frais et les informations de livraison."
           : result.error === "store_suspended"
             ? "La boutique est suspendue : les réglages ne peuvent pas être modifiés."
             : "Les informations n’ont pas pu être enregistrées. Réessayez.");
