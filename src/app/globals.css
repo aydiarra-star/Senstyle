@@ -1495,3 +1495,55 @@ button:disabled {
   font-size: 13px;
   line-height: 1.5;
 }
+
+.sellerDeliveryForm {
+  margin: 22px 0 28px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffefa;
+}
+.sellerDeliveryForm h4 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.sellerDeliveryForm fieldset {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.sellerDeliveryForm legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.sellerDeliveryForm .agree {
+  min-height: 42px;
+  align-items: center;
+}
+.sellerDeliveryForm input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--terra);
+}
+.sellerDeliveryForm textarea {
+  width: 100%;
+  margin-top: 7px;
+  padding: 12px;
+  border: 1px solid #d5d0c8;
+  border-radius: 9px;
+  font: inherit;
+  resize: vertical;
+}
+.sellerDeliveryForm .primary {
+  width: 100%;
+  margin-top: 14px;
+}
+@media (max-width: 720px) {
+  .sellerDeliveryForm { padding: 14px; }
+  .sellerDeliveryForm input,
+  .sellerDeliveryForm select,
+  .sellerDeliveryForm textarea { font-size: 16px; }
+}
