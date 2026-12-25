@@ -43,7 +43,7 @@ export async function GET(
       headers: {
         "Content-Type": file.blob.contentType || "application/octet-stream",
         "Content-Disposition": "inline",
-        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+        "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },
     });
