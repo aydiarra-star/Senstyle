@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 type ReviewData = {
@@ -15,11 +16,13 @@ export default function AdminDashboard() {
   const [message, setMessage] = useState("");
 
   const refresh = useCallback(async () => {
-    setError("");
-    const response = await fetch("/api/v1/admin/reviews", { cache: "no-store" });
-    const result = await response.json();
-    if (!response.ok || !result.ok) { setError("Impossible de charger les dossiers. Vérifie ton accès administrateur et réessaie."); return; }
-    setData(result);
+    try {
+      const response = await fetch("/api/v1/admin/reviews", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok || !result.ok) { setError("Impossible de charger les dossiers. Vérifie ton accès administrateur et réessaie."); return; }
+      setError("");
+      setData(result);
+    } catch { setError("Impossible de joindre le serveur. Réessaie."); }
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
@@ -65,7 +68,7 @@ export default function AdminDashboard() {
         <div className="mt-3 grid gap-3">
           {data.pendingProducts.map((product) => <article key={product.id} className="rounded-2xl border border-neutral-200 p-4">
             <h3 className="font-semibold">{product.title}</h3>
-            {product.mediaUrl && <img src={product.mediaUrl} alt={product.mediaAlt || `Photo de ${product.title}`} className="mt-3 max-h-64 w-auto rounded-xl border border-neutral-200 object-contain" loading="lazy" />}
+            {product.mediaUrl && <Image src={product.mediaUrl} alt={product.mediaAlt || `Photo de ${product.title}`} width={720} height={480} className="mt-3 max-h-64 w-auto rounded-xl border border-neutral-200 object-contain" />}
             <p className="mt-1 text-sm text-neutral-600">{product.storeName} · {product.priceXof?.toLocaleString("fr-FR") || "Prix à vérifier"} FCFA · Stock : {product.stock ?? "—"}</p>
             <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-700">{product.description}</p>
             <p className="mt-2 text-xs text-neutral-500">{product.storeStatus === "active" ? "Boutique approuvée" : "Boutique non encore approuvée — valider la boutique avant publication."}</p>
