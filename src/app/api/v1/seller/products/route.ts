@@ -10,6 +10,7 @@ import {
   stores,
 } from "@/db/schema";
 import { auth } from "@/lib/auth/server";
+import { getInitialProductStatus } from "@/modules/product-publication";
 
 export const dynamic = "force-dynamic";
 
@@ -167,7 +168,7 @@ export async function POST(request: Request) {
     if (!category) return fail(422, "invalid_category");
 
     const productSlug = `${slugify(input.title) || "article"}-${crypto.randomUUID().slice(0, 8)}`;
-    const productStatus = store.status === "active" ? "published" : "pending_review";
+    const productStatus = getInitialProductStatus(store.status);
     const created = await db.transaction(async (tx) => {
       const [product] = await tx.insert(products).values({
         storeId: store.id,
@@ -197,9 +198,7 @@ export async function POST(request: Request) {
     return Response.json({
       ok: true,
       item: created,
-      message: productStatus === "published"
-        ? "Produit publié. Il est maintenant visible dans le catalogue SENSTYLE."
-        : "Produit enregistré. Il sera publié automatiquement dès que votre boutique sera approuvée.",
+      message: "Produit enregistré. Il sera examiné par l’équipe avant toute publication.",
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {
     return fail(503, "product_creation_failed");
