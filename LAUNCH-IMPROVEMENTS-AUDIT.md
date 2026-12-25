@@ -2,7 +2,7 @@
 
 Date : 25 décembre 2026  
 Branche : `feature/senstyle-launch-improvements`  
-Commit contrôlé : `886ef148656ad80b398a919f96e49797e5ad64c6`  
+Dernier commit de la branche au début de cette mise à jour : `6a1b8da04f2643cf3cab159bee782787944796e4`  
 Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415ccfe5dc7ab3cb715dfaf`
 
 ## 1. Audit avant modification
@@ -64,15 +64,15 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 - Inspection du dépôt, routes, composants, modules panier/recherche, configuration de build et workflow CI : effectuée.
 - GitHub Actions : exécution `51811695927`, job `collection-search` terminé avec succès.
 - Étapes CI réussies : installation, `npm test`, lint, TypeScript, build Next.js et `drizzle-kit check` avec PostgreSQL de test.
-- Vercel Preview : déploiement `dpl_4zZct7CPTCV5pgqoX5rZ5CCB5WBv` en état `READY`, sur le commit `886ef148656ad80b398a919f96e49797e5ad64c6`.
+- Vercel Preview : déploiement `dpl_4zZct7CPTCV5pgqoX5rZ5CCB5WBv` en état `READY`, sur le commit `886ef148656ad80b398a919f96e49797e5ad64c6`. Ce déploiement précède les derniers commits visibles sur la branche et ne valide donc pas automatiquement le HEAD actuel.
 - URL de ce Preview : `https://senstyle-ja93ypac5-diarra6.vercel.app`.
-- Build Vercel : compilation Next.js réussie et TypeScript terminé avec succès.
+- Build Vercel : compilation Next.js réussie et TypeScript terminé avec succès pour le commit déployé ; le HEAD actuel doit être redéployé et revalidé avant toute validation finale.
 - Neon Preview : sur le projet `weathered-art-93313305`, branche `br-autumn-shadow-bmm75mpt`, la table `public.store_delivery_profiles` existe ; l'entrée de migration 0006 est présente dans l'historique Drizzle ; 0 profil vendeur dans cette table au contrôle.
 - Journaux d'exécution Vercel Preview : aucune erreur/fatal/warning retournée sur la fenêtre récente de 30 minutes contrôlée. Cela ne remplace pas un test fonctionnel authentifié.
 - Tests unitaires : validation du profil vendeur, parsing du profil public, règles du panier et autres suites du dépôt exécutées par CI.
 - Revue de code de la route vendeur : session Neon Auth vérifiée, email vérifié, boutique liée au sujet authentifié, refus des requêtes cross-site/origine invalide, JSON obligatoire, corps limité à 8 Ko, boutiques suspendues bloquées.
 - Limite : aucune session vendeur réelle ni fiche produit publiée de test n'a été utilisée pour un test de bout en bout sur le Preview.
-- Accès administration Preview incomplet : la route `getSenstyleAdmin()` exige `SENSTYLE_ADMIN_EMAILS`. Cette variable est absente du périmètre de la nouvelle branche ; la variable existante de l'ancienne branche est de type secret et sa valeur ne peut pas être récupérée pour une copie automatique. Ajouter explicitement l'adresse e-mail vérifiée du compte administrateur dans la variable Preview de la nouvelle branche avant de tester le centre de modération. Ne pas inventer ni exposer cette adresse.
+- Accès administration Preview incomplet : la route `getSenstyleAdmin()` exige `SENSTYLE_ADMIN_EMAILS`. La variable existe sur `arena/lot-02-marketplace-foundations`, mais elle est de type secret et sa valeur n'est pas récupérable ; elle est absente de `feature/senstyle-launch-improvements`. Ajouter explicitement l'adresse e-mail vérifiée du compte administrateur dans la variable Preview de la nouvelle branche avant de tester le centre de modération. Ne pas inventer ni exposer cette adresse.
 - Limite : tests manuels sur Safari iOS, Android Chrome, petit écran et réseau mobile non exécutés ; ils nécessitent un appareil et une interaction réels.
 
 ## 5. Livraison en libre-service — règle métier et état actuel
