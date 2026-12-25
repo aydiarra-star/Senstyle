@@ -21,35 +21,35 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { data } = await auth.getSession();
-    const user = data?.user;
-    if (!user?.id || user.emailVerified !== true) {
-      return fail(401, "verified_session_required");
-    }
-
-    const [registration] = await db.select({ id: registrations.id })
-      .from(registrations)
-      .where(and(
-        eq(registrations.ownerSubject, user.id),
-        eq(registrations.role, "vendeur"),
-      ))
-      .limit(1);
-    if (!registration) return fail(403, "seller_application_required");
-
-    const [store] = await db.select({ id: stores.id })
-      .from(stores)
-      .where(eq(stores.ownerSubject, user.id))
-      .limit(1);
-    if (!store) return fail(403, "seller_store_required");
-
     const body = await request.json() as HandleUploadBody;
     const jsonResponse = await handleUpload({
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
+        const { data } = await auth.getSession();
+        const user = data?.user;
+        if (!user?.id || user.emailVerified !== true) {
+          throw new Error("A verified seller session is required");
+        }
+
+        const [registration] = await db.select({ id: registrations.id })
+          .from(registrations)
+          .where(and(
+            eq(registrations.ownerSubject, user.id),
+            eq(registrations.role, "vendeur"),
+          ))
+          .limit(1);
+        if (!registration) throw new Error("Seller application required");
+
+        const [store] = await db.select({ id: stores.id })
+          .from(stores)
+          .where(eq(stores.ownerSubject, user.id))
+          .limit(1);
+        if (!store) throw new Error("Seller store required");
         if (!pathname.startsWith(`seller-products/${store.id}/`)) {
           throw new Error("Invalid seller upload path");
         }
+
         return {
           allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
           maximumSizeInBytes: 5 * 1024 * 1024,
