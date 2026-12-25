@@ -87,6 +87,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         gt(productVariants.stockOnHand, productVariants.reservedStock),
       )),
       db.select({
+        id: productMedia.id,
         url: productMedia.url,
         altText: productMedia.altText,
         sortOrder: productMedia.sortOrder,
