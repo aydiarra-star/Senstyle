@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth/client";
 import { regions } from "@/modules/pilot";
+import SellerProducts from "@/app/seller-products";
 
 type SellerUser = { id: string; email: string; name?: string | null };
 type Mode = "create" | "login" | "verify" | "forgot" | "application";
@@ -25,12 +26,18 @@ export default function SellerAccount({ region }: { region: string }) {
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
+  const [showProducts, setShowProducts] = useState(false);
 
   useEffect(() => {
     let active = true;
-    authClient.getSession().then(({ data }) => {
-      if (active && data?.user) setUser(data.user as SellerUser);
-      if (active && data?.user) setMode("application");
+    authClient.getSession().then(async ({ data }) => {
+      if (!active || !data?.user) return;
+      setUser(data.user as SellerUser);
+      setMode("application");
+      try {
+        const response = await fetch("/api/v1/seller/products", { cache: "no-store" });
+        if (active && response.ok) setShowProducts(true);
+      } catch {}
     }).catch(() => {});
     return () => { active = false; };
   }, []);
@@ -111,8 +118,14 @@ export default function SellerAccount({ region }: { region: string }) {
         body: JSON.stringify({ role: "vendeur", email: user?.email, shop, region: selectedRegion, consent }),
       });
       if (response.status === 401) { setUser(null); setMode("login"); setStatus("Reconnectez-vous pour envoyer votre candidature."); }
-      else if (response.ok) setStatus("Candidature enregistrée. Elle sera examinée par SENSTYLE avant toute ouverture de boutique.");
-      else if (response.status === 409) setStatus("Une candidature existe déjà pour ce compte.");
+      else if (response.ok) {
+        setStatus("Candidature enregistrée. Votre espace vendeur est maintenant accessible ; votre boutique reste en cours d’examen.");
+        setShowProducts(true);
+      }
+      else if (response.status === 409) {
+        setStatus("Une candidature existe déjà pour ce compte. Votre espace vendeur est accessible.");
+        setShowProducts(true);
+      }
       else if (response.status === 422) setStatus("Vérifiez le nom de la boutique, la région et votre consentement.");
       else setStatus("Service indisponible. Réessayez plus tard.");
     } catch {
@@ -123,9 +136,21 @@ export default function SellerAccount({ region }: { region: string }) {
   async function signOut() {
     throwIfAuthError(await authClient.signOut(), "La déconnexion n’a pas abouti.");
     setUser(null);
+    setShowProducts(false);
     setPassword("");
     setMode("login");
     setStatus("Vous êtes déconnecté.");
+  }
+
+  if (user && mode === "application" && showProducts) {
+    return (
+      <section className="sellerAuth">
+        <p>Connecté avec <strong>{user.email}</strong>.</p>
+        <SellerProducts />
+        {status && <p role="status">{status}</p>}
+        <button type="button" className="authTextButton" onClick={signOut}>Se déconnecter</button>
+      </section>
+    );
   }
 
   if (user && mode === "application") {
