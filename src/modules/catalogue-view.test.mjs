@@ -30,6 +30,33 @@ test("catalogue page parser accepts a valid public API response", () => {
   assert.equal(page.items[0].variants.length, 2);
 });
 
+test("catalogue page parser accepts a published seller delivery profile", () => {
+  const item = { ...validItem, delivery: {
+    deliveryModes: ["seller_delivery", "pickup"],
+    deliveryZones: ["Dakar-Plateau", "Médina"],
+    feeType: "fixed",
+    feeAmountXof: 1500,
+    estimatedDelay: "24 à 48 heures",
+    instructions: "Confirmer la disponibilité avec la boutique.",
+  } };
+  const page = parsePublicCataloguePage({ ok: true, items: [item], page: 1, limit: 8, hasMore: false });
+  assert.equal(page.items[0].delivery.feeAmountXof, 1500);
+  assert.deepEqual(page.items[0].delivery.deliveryZones, ["Dakar-Plateau", "Médina"]);
+});
+
+test("catalogue page parser rejects inconsistent delivery fee data", () => {
+  const fixedWithoutAmount = { ...validItem, delivery: {
+    deliveryModes: ["seller_delivery"], deliveryZones: ["Dakar"],
+    feeType: "fixed", feeAmountXof: null, estimatedDelay: null, instructions: null,
+  } };
+  assert.equal(parsePublicCataloguePage({ ok: true, items: [fixedWithoutAmount], page: 1, limit: 8, hasMore: false }), null);
+  const unknownMode = { ...validItem, delivery: {
+    deliveryModes: ["courier"], deliveryZones: ["Dakar"],
+    feeType: "to_agree", feeAmountXof: null, estimatedDelay: null, instructions: null,
+  } };
+  assert.equal(parsePublicCataloguePage({ ok: true, items: [unknownMode], page: 1, limit: 8, hasMore: false }), null);
+});
+
 test("catalogue page parser rejects malformed data and unsafe media URLs", () => {
   assert.equal(parsePublicCataloguePage({ ok: true, items: [null], page: 1, limit: 8, hasMore: false }), null);
   const unsafe = { ...validItem, media: [{ url: "javascript:alert(1)", altText: "x", sortOrder: 0 }] };
