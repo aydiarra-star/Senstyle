@@ -80,9 +80,10 @@ export default function SellerProducts() {
           : "Le produit n’a pas pu être enregistré. Vérifiez votre candidature et réessayez.");
         return;
       }
-      setStatus(result.message ?? "Produit transmis pour examen.");
+      const successMessage = result.message ?? "Produit transmis pour examen.";
       setTitle(""); setDescription(""); setSku(""); setPrice(""); setStock("1"); setImageUrl(""); setImageAlt("");
       await refresh();
+      setStatus(successMessage);
     } catch {
       setStatus("Connexion interrompue. Le produit n’a pas été confirmé.");
     } finally { setSaving(false); }
