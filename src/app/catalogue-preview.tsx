@@ -130,7 +130,7 @@ export default function LiveCatalogue() {
       <p className="catalogueIntro">
         Articles publiés par les boutiques validées, affichés depuis le catalogue SENSTYLE.
       </p>
-      <form className="catalogueSearch" onSubmit={submitSearch}>
+      <form className="catalogueSearch" aria-label="Recherche dans les articles des boutiques" onSubmit={submitSearch}>
         <Search size={19} aria-hidden="true" />
         <input
           value={query}

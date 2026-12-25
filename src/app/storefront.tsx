@@ -31,11 +31,12 @@ import { getCartDisplayTotal, groupCartByStore, setCartLineQuantity, removeCartL
 import LiveCatalogue from "@/app/catalogue-preview";
 import SellerAccount from "@/app/seller-account";
 import { navigationCategoryIds, menuCategoryIds } from "@/modules/storefront-navigation";
+import { MARKETPLACE_DELIVERY_NOTICE } from "@/modules/delivery";
 
 const titles = {
   menu: "Toutes les catégories",
   search: "Recherche",
-  collection: "Collection 2027",
+  collection: "Collection de saison",
   favorites: "Mes favoris",
   bag: "Mon panier",
   client: "Mon compte",
@@ -46,9 +47,17 @@ const titles = {
 };
 type Panel = keyof typeof titles | number;
 const image = (i: number) => i === 6 ? "/univers-6.svg" : i === 7 ? "/univers-7.svg" : `/univers-${i}.jpg`;
-function Brand() {
+function Brand({ refreshOnClick = false }: { refreshOnClick?: boolean }) {
   return (
-    <Link className="brand" href="/" aria-label="Senstyle, accueil">
+    <Link
+      className="brand"
+      href="/"
+      aria-label="Senstyle, accueil"
+      onClick={refreshOnClick ? (event) => {
+        event.preventDefault();
+        window.location.reload();
+      } : undefined}
+    >
       SENSTYLE<span>.</span>
     </Link>
   );
@@ -277,7 +286,7 @@ export default function Storefront() {
         autoFocus={inside}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        aria-label="Recherche"
+        aria-label="Recherche dans les inspirations et catégories"
         placeholder="Rechercher un article, une catégorie..."
         list={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}
       />
@@ -309,7 +318,7 @@ export default function Storefront() {
               {region}, Sénégal <ChevronDown size={13} />
             </button>
             <span>
-              <Truck /> Pilote de livraison à Dakar et sa banlieue
+              <Truck /> Livraison organisée par chaque boutique
             </span>
             <div>
               <button onClick={() => open("vendeur")}>
@@ -331,7 +340,7 @@ export default function Storefront() {
           >
             <Menu />
           </button>
-          <Brand />
+          <Brand refreshOnClick />
           {searchBox()}
           <div className="actions">
             <button aria-label="Mon compte" onClick={() => open("client")}>
@@ -368,7 +377,7 @@ export default function Storefront() {
               }}
             >
               <Sparkles size={17} />
-              Collection 2027
+              Collection de saison
             </button>
           </div>
         </nav>
@@ -387,7 +396,7 @@ export default function Storefront() {
           <div className="wrap heroInner">
             <div className="copy" aria-live="polite" key={slide}>
               <div className="eyebrow">
-                {current.label} {slide === 0 && "2027"}
+                {current.label}
               </div>
               <h1>
                 {current.title}
@@ -532,7 +541,7 @@ export default function Storefront() {
                 alt={`Inspiration ${categories[panel].name}`}
               />
               <div className="heading">
-                <h3>Inspiration 2027</h3>
+                <h3>Inspiration de saison</h3>
                 {fav(panel)}
               </div>
               <p>{categories[panel].story}</p>
@@ -567,9 +576,11 @@ export default function Storefront() {
             cartGroups.length ? (
               <section className="cartPanel" aria-label="Contenu du panier">
                 <p className="cartIntro">Votre sélection est enregistrée uniquement sur cet appareil. Les prix et stocks seront revérifiés avant toute commande.</p>
+                <p className="cartDeliveryNotice">{MARKETPLACE_DELIVERY_NOTICE}</p>
                 {cartGroups.map((group) => (
                   <section className="cartStoreGroup" key={group.storeId}>
                     <h3><Store size={17} aria-hidden="true" /> {group.storeName}</h3>
+                    <p className="cartStoreDelivery">Livraison organisée par cette boutique : convenez avec le vendeur des modalités, frais éventuels et délais avant toute commande.</p>
                     {group.lines.map((line) => (
                       <article className="cartLine" key={line.productId + ":" + line.variantId}>
                         <div className="cartLineInfo"><strong>{line.productTitle}</strong><span>{line.variantLabel}</span><b>{formatXof(line.unitPriceXof)}</b></div>

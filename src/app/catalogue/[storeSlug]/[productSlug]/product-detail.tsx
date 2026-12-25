@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, Store, ShoppingBag, Flag } from "lucide-react";
 import { addCartLine, type CartLine, validateCartLine } from "@/modules/cart";
+import { MARKETPLACE_DELIVERY_NOTICE } from "@/modules/delivery";
 import {
   formatXof,
   parsePublicCataloguePage,
@@ -153,6 +154,25 @@ export default function ProductDetail({
           <div className="eyebrow">{item.category.name}</div>
           <h1 id="product-title">{item.title}</h1>
           <p className="productStore">Proposé par {item.store.name}</p>
+          <section className="productDeliveryNotice" aria-label="Conditions de livraison de la boutique">
+            <strong>Livraison organisée par {item.store.name}</strong>
+            {item.delivery ? (
+              <>
+                <p>Modes de remise : {item.delivery.deliveryModes.map((mode) =>
+                  mode === "seller_delivery" ? "livraison par la boutique" :
+                  mode === "pickup" ? "retrait auprès de la boutique" : "point de rendez-vous"
+                ).join(" · ")}.</p>
+                <p>Zones desservies : {item.delivery.deliveryZones.join(", ")}.</p>
+                <p>Frais : {item.delivery.feeType === "free" ? "gratuits" :
+                  item.delivery.feeType === "fixed" && item.delivery.feeAmountXof !== null
+                    ? formatXof(item.delivery.feeAmountXof)
+                    : item.delivery.feeType === "quote" ? "sur devis selon la zone" : "à convenir avec le vendeur"}.</p>
+                {item.delivery.estimatedDelay && <p>Délai annoncé par la boutique : {item.delivery.estimatedDelay}.</p>}
+                {item.delivery.instructions && <p>{item.delivery.instructions}</p>}
+              </>
+            ) : <p>{MARKETPLACE_DELIVERY_NOTICE}</p>}
+            <p>Les conditions sont à confirmer directement avec la boutique avant toute commande. SENSTYLE ne réalise pas le transport.</p>
+          </section>
           <p className="productDescription">{item.description}</p>
           {selected ? (
             <>
