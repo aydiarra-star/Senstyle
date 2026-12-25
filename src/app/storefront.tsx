@@ -35,7 +35,7 @@ import { navigationCategoryIds, menuCategoryIds } from "@/modules/storefront-nav
 const titles = {
   menu: "Toutes les catégories",
   search: "Recherche",
-  collection: "Collection 2027",
+  collection: "Collection de saison",
   favorites: "Mes favoris",
   bag: "Mon panier",
   client: "Mon compte",
@@ -279,7 +279,8 @@ export default function Storefront() {
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Recherche"
         placeholder="Rechercher un article, une catégorie..."
-        list={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}
+        aria-label={inside ? "Rechercher dans les inspirations et catégories" : "Rechercher dans les inspirations et catégories"}
+      list={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}
       />
       <datalist id={inside ? "senstyle-search-options-panel" : "senstyle-search-options"}>
         {getSearchSuggestions(query).map((item) => (
@@ -368,7 +369,7 @@ export default function Storefront() {
               }}
             >
               <Sparkles size={17} />
-              Collection 2027
+              Collection de saison
             </button>
           </div>
         </nav>
@@ -387,7 +388,7 @@ export default function Storefront() {
           <div className="wrap heroInner">
             <div className="copy" aria-live="polite" key={slide}>
               <div className="eyebrow">
-                {current.label} {slide === 0 && "2027"}
+                {current.label}
               </div>
               <h1>
                 {current.title}
@@ -532,7 +533,7 @@ export default function Storefront() {
                 alt={`Inspiration ${categories[panel].name}`}
               />
               <div className="heading">
-                <h3>Inspiration 2027</h3>
+                <h3>Inspiration de saison</h3>
                 {fav(panel)}
               </div>
               <p>{categories[panel].story}</p>
