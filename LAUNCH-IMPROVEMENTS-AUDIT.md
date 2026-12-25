@@ -2,6 +2,7 @@
 
 Date : 25 décembre 2026  
 Branche : `feature/senstyle-launch-improvements`  
+Commit contrôlé : `886ef148656ad80b398a919f96e49797e5ad64c6`  
 Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415ccfe5dc7ab3cb715dfaf`
 
 ## 1. Audit avant modification
@@ -39,7 +40,7 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 | Priorité | Fichiers probables | Critère d'acceptation |
 |---|---|---|
 | P0 UX mobile | `storefront.tsx`, `catalogue-preview.tsx`, `globals.css`, fiche produit | Aucun chevauchement connu, champs iOS sans zoom automatique, commandes tactiles >= 44 px |
-| P0 achat/WhatsApp | panier, fiche produit, future API commande | Consentement explicite, récapitulatif vérifiable, aucune confirmation de paiement simulée |
+| P0 parcours commande | panier, fiche produit, future API commande | Consentement explicite, récapitulatif vérifiable, aucune confirmation de paiement simulée |
 | P0 informations commerciales | composants d'aide/fiche produit et configuration | Pas de tarif, délai ou politique inventé ; informations validées et accessibles |
 | P1 vendeurs | `seller-account.tsx`, `seller-products.tsx`, dashboard admin | Candidature vérifiée, décision humaine, checklist et capacité pilote contrôlée |
 | P1 performance/SEO/a11y | `layout.tsx`, composants image, `globals.css` | Métadonnées exactes, images optimisées, labels/focus/contraste testés |
@@ -54,37 +55,46 @@ Base : `arena/lot-02-marketplace-foundations` — commit `35679626d3f0c6030415cc
 - Cibles tactiles mobiles renforcées à 44 px sur les commandes concernées.
 - Taille de saisie mobile portée à 16 px pour éviter le zoom automatique iOS.
 - Grille catalogue existante conservée (4 colonnes desktop, 2 colonnes aux largeurs <= 900 px).
+- Ajout du profil de livraison vendeur : modes de remise, zones, politique de frais, délai indicatif, consignes et publication facultative.
+- La fiche produit n'affiche les détails du profil que si le vendeur a explicitement choisi de les publier.
+- Les informations publiques précisent que la livraison est organisée par le vendeur et que SENSTYLE n'assure pas le transport.
 
-## 4. Tests et preuves
+## 4. Tests et preuves vérifiés
 
 - Inspection du dépôt, routes, composants, modules panier/recherche, configuration de build et workflow CI : effectuée.
-- CI sur le commit `5eeca2c` : workflow GitHub Actions #251 en cours au dernier contrôle (initialisation du conteneur PostgreSQL ; tests non encore exécutés).
-- Contrôles Vercel du commit : échec signalé par Vercel avec `build-rate-limit` (limite de build du compte), distinct d'un échec de compilation applicative.
-- Tests manuels 390 px, Safari iOS, Android Chrome, réseau 4G, navigation tactile : non exécutés.
-- Aucun déploiement Preview/Production déclenché par cette branche.
-- Aucune fusion effectuée.
+- GitHub Actions : exécution `51811695927`, job `collection-search` terminé avec succès.
+- Étapes CI réussies : installation, `npm test`, lint, TypeScript, build Next.js et `drizzle-kit check` avec PostgreSQL de test.
+- Vercel Preview : déploiement `dpl_4zZct7CPTCV5pgqoX5rZ5CCB5WBv` en état `READY`, sur le commit `886ef148656ad80b398a919f96e49797e5ad64c6`.
+- URL de ce Preview : `https://senstyle-ja93ypac5-diarra6.vercel.app`.
+- Build Vercel : compilation Next.js réussie et TypeScript terminé avec succès.
+- Neon Preview : sur le projet `weathered-art-93313305`, branche `br-autumn-shadow-bmm75mpt`, la table `public.store_delivery_profiles` existe ; l'entrée de migration 0006 est présente dans l'historique Drizzle ; 0 profil vendeur dans cette table au contrôle.
+- Journaux d'exécution Vercel Preview : aucune erreur/fatal/warning retournée sur la fenêtre récente de 30 minutes contrôlée. Cela ne remplace pas un test fonctionnel authentifié.
+- Tests unitaires : validation du profil vendeur, parsing du profil public, règles du panier et autres suites du dépôt exécutées par CI.
+- Revue de code de la route vendeur : session Neon Auth vérifiée, email vérifié, boutique liée au sujet authentifié, refus des requêtes cross-site/origine invalide, JSON obligatoire, corps limité à 8 Ko, boutiques suspendues bloquées.
+- Limite : aucune session vendeur réelle ni fiche produit publiée de test n'a été utilisée pour un test de bout en bout sur le Preview.
+- Limite : tests manuels sur Safari iOS, Android Chrome, petit écran et réseau mobile non exécutés ; ils nécessitent un appareil et une interaction réels.
 
-## 5. Livraison en libre-service — règle métier intégrée
+## 5. Livraison en libre-service — règle métier et état actuel
 
-- Le vendeur organise et exécute lui-même la livraison de ses commandes.
+- Le vendeur organise et exécute lui-même la livraison de ses ventes.
 - Le client et le vendeur doivent convenir du mode de remise, des frais éventuels et du délai avant toute confirmation de commande.
 - SENSTYLE ne doit pas se présenter comme transporteur, calculer un tarif non configuré ou garantir un délai non confirmé.
-- Les mentions de livraison ont été ajoutées à la vitrine, à la fiche produit, au panier par boutique et à l'espace vendeur.
-- Un profil vendeur configurable a été préparé : modes de remise (livraison par la boutique, retrait, point de rendez-vous), zones desservies, politique de frais (à convenir, gratuit, fixe ou sur devis), délai indicatif, consignes et publication facultative.
-- Les fiches produit publiques affichent uniquement les profils explicitement publiés par la boutique ; sans profil public, les conditions restent à convenir. Aucun contact personnel n'est ajouté.
-- Aucun champ contact vendeur n'a été ajouté : le schéma inspecté ne contient pas de téléphone/WhatsApp public validé. Aucune coordonnée personnelle n'est exposée.
+- Le profil vendeur permet de configurer : livraison par la boutique, retrait ou point de rendez-vous ; zones desservies ; frais à convenir, gratuits, fixes ou sur devis ; délai indicatif ; consignes ; publication facultative.
+- Les profils privés ne sont pas exposés dans les fiches publiques.
+- Aucun champ téléphone/WhatsApp public n'a été ajouté et aucune coordonnée personnelle n'est inventée ou exposée.
+- La migration `0006_store_delivery_profiles.sql` est appliquée et vérifiée sur Neon Preview uniquement. Production n'a pas été modifiée.
+- La table Preview est vide au contrôle : aucun profil vendeur n'a été créé à la place des vendeurs.
+- La route publique conserve un affichage de fiche produit sans profil publié ; elle ne révèle que les conditions explicitement rendues publiques.
 - Aucun checkout, paiement ou enregistrement de commande n'a été activé.
-- Migration `0006_store_delivery_profiles.sql` créée et inscrite au journal Drizzle ; elle n'est pas appliquée à Neon Preview ni à Production. Le parcours vendeur de lecture/écriture nécessite cette migration pour être pleinement actif.
-- La route publique conserve l'affichage du produit si la table de profil n'existe pas encore ; elle affiche alors le message générique de conditions à convenir.
-- Tests unitaires ajoutés pour la validation du profil vendeur et du profil public. CI du nouveau commit à attendre.
 
-## 7. Étape métier suivante — commandes sans checkout prématuré
+## 6. Étape métier suivante — commandes sans checkout prématuré
 
-Une fois le profil de livraison testé et la migration Preview approuvée, concevoir une demande de commande distincte du panier : vérification des stocks/prix côté serveur, récapitulatif par vendeur, acceptation explicite du client, confirmation vendeur, statut et historique. Ne pas appeler cela une commande confirmée avant acceptation du vendeur. Aucun paiement ne doit être simulé. Le canal de contact ne sera ajouté qu'après validation du contact public et consentement du vendeur.
+Après validation du profil de livraison et des parcours vendeurs, concevoir une demande de commande distincte du panier : vérification des stocks/prix côté serveur, récapitulatif par vendeur, acceptation explicite du client, acceptation ou refus par chaque vendeur, statut et historique. Ne pas appeler cela une commande confirmée avant acceptation du vendeur. Aucun paiement ne doit être simulé. Le canal de contact ne sera ajouté qu'après validation du contact public et consentement du vendeur.
 
-## 5. Garde-fous
+## 7. Garde-fous
 
 - Ne pas présenter de boutiques, produits, tarifs, délais, moyens de paiement ou commandes fictifs comme réels.
 - Ne pas activer Wave, Orange Money, Free Money ou paiement à la livraison avant intégration et tests de bout en bout.
 - Ne pas changer les clés localStorage, URL existantes ou données vendeur sans migration/compatibilité explicite.
 - Toute migration distante nécessite une autorisation distincte ; Production reste hors périmètre.
+- Ne pas fusionner la PR #5 et ne pas déployer en Production sans autorisation explicite.
