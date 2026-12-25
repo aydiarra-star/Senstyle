@@ -1,5 +1,5 @@
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { and, eq } from "drizzle-orm";
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { registrations, stores } from "@/db/schema";
@@ -41,11 +41,17 @@ export async function POST(request: Request) {
           .limit(1);
         if (!registration) throw new Error("Seller application required");
 
-        const [store] = await db.select({ id: stores.id })
+        const [store] = await db.select({
+          id: stores.id,
+          status: stores.status,
+        })
           .from(stores)
           .where(eq(stores.ownerSubject, user.id))
           .limit(1);
         if (!store) throw new Error("Seller store required");
+        if (store.status === "suspended") {
+          throw new Error("Suspended stores cannot upload product images");
+        }
         if (!pathname.startsWith(`seller-products/${store.id}/`)) {
           throw new Error("Invalid seller upload path");
         }
