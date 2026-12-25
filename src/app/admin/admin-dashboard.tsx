@@ -25,7 +25,18 @@ export default function AdminDashboard() {
     } catch { setError("Impossible de joindre le serveur. Réessaie."); }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/admin/reviews", { cache: "no-store" })
+      .then(async (response) => ({ response, result: await response.json() }))
+      .then(({ response, result }) => {
+        if (!active) return;
+        if (!response.ok || !result.ok) setError("Impossible de charger les dossiers. Vérifie ton accès administrateur et réessaie.");
+        else { setError(""); setData(result); }
+      })
+      .catch(() => { if (active) setError("Impossible de joindre le serveur. Réessaie."); });
+    return () => { active = false; };
+  }, []);
 
   async function decide(targetType: "store" | "product" | "report", targetId: string, decision: string) {
     const key = targetType + targetId;
