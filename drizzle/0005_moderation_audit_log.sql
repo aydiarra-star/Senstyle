@@ -19,3 +19,14 @@ CREATE TABLE "moderation_audit_log" (
 CREATE INDEX "moderation_audit_target_created_idx" ON "moderation_audit_log" USING btree ("target_type", "target_id", "created_at");
 --> statement-breakpoint
 CREATE INDEX "moderation_audit_actor_created_idx" ON "moderation_audit_log" USING btree ("actor_subject", "created_at");
+--> statement-breakpoint
+CREATE FUNCTION reject_moderation_audit_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'moderation_audit_log_is_append_only';
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER "moderation_audit_log_append_only"
+BEFORE UPDATE OR DELETE ON "moderation_audit_log"
+FOR EACH ROW EXECUTE FUNCTION reject_moderation_audit_mutation();
