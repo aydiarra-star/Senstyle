@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   description:
     "Explorez les univers de la mode au Sénégal et rejoignez le pilote SENSTYLE à Dakar.",
   robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/senstyle-app-icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/senstyle-app-icon.svg"],
+  },
 };
 export default function RootLayout({
   children,
