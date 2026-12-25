@@ -38,6 +38,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     const [product] = await db
       .select({
         id: products.id,
+        storeId: products.storeId,
         title: products.title,
         slug: products.slug,
         description: products.description,
