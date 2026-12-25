@@ -39,7 +39,7 @@ const titles = {
   favorites: "Mes favoris",
   bag: "Mon panier",
   client: "Mon compte",
-  vendeur: "Devenir vendeur",
+  vendeur: "Créer un compte vendeur",
   location: "Ma région",
   help: "Centre d’aide",
   privacy: "Confidentialité",
@@ -314,7 +314,7 @@ export default function Storefront() {
             <div>
               <button onClick={() => open("vendeur")}>
                 <Store />
-                Devenir vendeur
+                Créer un compte vendeur
               </button>
               <button onClick={() => open("help")}>
                 <CircleHelp />
@@ -451,7 +451,7 @@ export default function Storefront() {
             <p>Vous êtes boutique, styliste ou créateur ? Créez votre compte vendeur, vérifiez votre e-mail, puis déposez votre candidature pour le pilote à Dakar.</p>
           </div>
           <button className="primary" onClick={() => open("vendeur")}>
-            Devenir vendeur <ArrowRight />
+            Créer un compte vendeur <ArrowRight />
           </button>
         </section>
       </main>
