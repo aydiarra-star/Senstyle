@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
   if (targetType === "report" && (decision === "actioned" || decision === "dismissed")) {
     const applied = await db.transaction(async (tx) => {
-      const [report] = await tx.select({ id: productReports.id, productId: productReports.productId }).from(productReports).where(and(
+      const [report] = await tx.select({ id: productReports.id, productId: productReports.productId, status: productReports.status }).from(productReports).where(and(
         eq(productReports.id, targetId), inArray(productReports.status, ["open", "reviewing"]),
       )).limit(1);
       if (!report) return "missing" as const;
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       if (!updatedReport) return "conflict" as const;
       await tx.insert(moderationAuditLog).values({
         actorSubject: admin.id, actorEmail: admin.email, targetType: "report", targetId,
-        relatedTargetId: report.productId, decision, previousStatus: "open_or_reviewing", nextStatus: decision,
+        relatedTargetId: report.productId, decision, previousStatus: report.status, nextStatus: decision,
       });
       if (decision === "actioned") {
         const [product] = await tx.select({ status: products.status }).from(products).where(eq(products.id, report.productId)).limit(1);
